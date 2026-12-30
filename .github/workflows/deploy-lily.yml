@@ -3,9 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'lily/**'
-      - '.github/workflows/deploy-lily.yml'
 permissions:
   contents: read
   pages: write
