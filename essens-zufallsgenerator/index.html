@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Essens-Zufallsgenerator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f7f5f0;
+      --surface:  #ffffff;
+      --surface2: #f0ede8;
+      --border:   #e0dbd3;
+      --text:     #1a1814;
+      --muted:    #8a8480;
+      --hint:     #b8b4ae;
+      --danger-bg: #fff0f0;
+      --danger:   #c0392b;
+      --radius:   10px;
+      --radius-lg: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:       #1a1814;
+        --surface:  #242018;
+        --surface2: #2e2a24;
+        --border:   #3a3630;
+        --text:     #f0ece6;
+        --muted:    #8a8480;
+        --hint:     #5a5650;
+        --danger-bg: #2e1a1a;
+        --danger:   #e07070;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .app { width: 100%; max-width: 540px; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+    .tab-btn {
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .tab-btn:hover:not(.active) { background: var(--surface2); }
+    .dish-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--hint);
+      align-self: center;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+    .cat-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .cat-chip.excluded {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+      text-decoration: line-through;
+    }
+
+    .slot-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      transition: border-color 0.3s;
+    }
+    .slot-box.settled { border-color: var(--text); }
+    .slot-cat-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .slot-name {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      transition: transform 0.25s, opacity 0.2s;
+    }
+    .slot-name.spinning { opacity: 0.6; }
+    .slot-name.settled { transform: scale(1.04); opacity: 1; }
+    .slot-placeholder { color: var(--hint); font-size: 15px; }
+
+    .spin-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 1.75rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .spin-btn:hover:not(:disabled) { background: var(--surface2); }
+    .spin-btn:active:not(:disabled) { transform: scale(0.99); }
+    .spin-btn:disabled { color: var(--hint); cursor: not-allowed; }
+
+    .history-list { display: flex; flex-direction: column; gap: 5px; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: opacity 0.2s;
+    }
+    .history-left { display: flex; align-items: center; gap: 8px; }
+    .history-name { font-size: 13px; }
+    .history-cat { font-size: 11px; color: var(--muted); }
+    .history-time { font-size: 11px; color: var(--hint); }
+
+    .add-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .add-box-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], select {
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"] { flex: 1; min-width: 150px; }
+    input[type="text"]:focus, select:focus { border-color: var(--text); }
+    .add-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .add-btn:hover { background: var(--surface2); }
+
+    .cat-group { margin-bottom: 1.25rem; }
+    .dish-list { display: flex; flex-direction: column; gap: 4px; }
+    .dish-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .dish-item-name { font-size: 13px; }
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--hint);
+      font-size: 20px;
+      line-height: 1;
+      padding: 0 4px;
+      transition: color 0.15s;
+    }
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty { color: var(--hint); font-size: 13px; text-align: center; padding: 2rem 0; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+  <style>
+    body { display:block; min-height:100vh; padding:clamp(12px,2.4vw,36px); }
+    .app { max-width:900px; margin:0 auto; }
+    .back-link { display:inline-flex; align-items:center; min-height:42px; margin-bottom:12px; padding:8px 14px; border:1px solid var(--border); border-radius:12px; color:var(--text); background:var(--surface); text-decoration:none; font-weight:600; }
+    h1 { font-size:clamp(26px,4vw,42px); }
+    .subtitle { font-size:clamp(15px,1.7vw,20px); margin-bottom:clamp(14px,2vh,24px); }
+    button, input, select { font:inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #7955b5; outline-offset:3px; }
+    .tabs { align-items:center; margin-bottom:clamp(14px,2vh,24px); }
+    .tab-btn, .cat-chip, .add-btn { min-height:44px; font-size:15px; }
+    .dish-count { color:var(--muted); font-size:13px; }
+    .section-label { font-size:13px; }
+    .picker { min-width:0; }
+    .slot-box { min-height:clamp(130px,24vh,240px); padding:16px; }
+    .slot-name { font-size:clamp(24px,3.8vw,42px); overflow-wrap:anywhere; }
+    .spin-btn { min-height:50px; margin-bottom:14px; font-weight:700; background:#e2d5f6; color:#37265d; border-color:#baa7d8; }
+    .spin-btn:hover:not(:disabled) { background:#d7c6f0; }
+    .history-item { min-height:42px; gap:8px; }
+    .history-left { min-width:0; flex-wrap:wrap; gap:5px; }
+    .history-name, .dish-item-name { overflow-wrap:anywhere; font-size:15px; }
+    .history-time { white-space:nowrap; }
+    .input-row input, .input-row select { min-height:44px; font-size:16px; }
+    .transfer-row { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+    .transfer-note { color:var(--muted); font-size:13px; line-height:1.4; }
+    #transfer-status { font-size:14px; font-weight:600; }
+    .delete-btn { min-width:36px; min-height:36px; }
+    @media(min-width:740px) {
+      #tab-spin.active { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr); gap:clamp(20px,3vw,40px); align-items:start; }
+      #history-section { padding:16px; border:1px solid var(--border); background:var(--surface2); border-radius:var(--radius-lg); }
+      #dish-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+    }
+    @media(max-width:480px) {
+      .tabs { flex-wrap:wrap; }
+      .dish-count { margin-left:0; }
+      .input-row > * { width:100%; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *, *::before, *::after { transition-duration:.01ms!important; animation-duration:.01ms!important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <a class="back-link" href="../">← Zur Spielewelt</a>
+  <h1>🍽 Essens-Zufallsgenerator</h1>
+  <p class="subtitle">Was kochen wir heute?</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('spin')">Würfeln</button>
+    <button class="tab-btn" onclick="switchTab('manage')">Gerichte</button>
+    <span class="dish-count" id="dish-count"></span>
+  </div>
+
+  <!-- SPIN TAB -->
+  <div class="tab-panel active" id="tab-spin">
+    <div class="picker">
+    <p class="section-label">Kategorien ausschließen</p>
+    <div class="filter-row" id="filter-row"></div>
+
+    <div class="slot-box" id="slot-box">
+      <span class="slot-placeholder">Bereit zum Würfeln!</span>
+    </div>
+
+    <button class="spin-btn" id="spin-btn" onclick="spin()">Zufälliges Gericht wählen</button>
+    </div>
+
+    <div id="history-section">
+      <p class="section-label">Zuletzt gewählt</p>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- MANAGE TAB -->
+  <div class="tab-panel" id="tab-manage">
+    <div class="add-box">
+      <p class="add-box-title">Neues Gericht hinzufügen</p>
+      <div class="input-row">
+        <input type="text" maxlength="100" id="new-name" placeholder="Name des Gerichts..." onkeydown="if(event.key==='Enter')addDish()" />
+        <select id="new-cat"></select>
+        <button class="add-btn" onclick="addDish()">+ Hinzufügen</button>
+      </div>
+    </div>
+    <div class="transfer-row">
+      <button class="add-btn" onclick="exportDishes()">Gerichte exportieren</button>
+      <button class="add-btn" onclick="document.getElementById('import-file').click()">Gerichte importieren</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden onchange="importDishes(this)" />
+    </div>
+    <p class="transfer-note">Die Liste wird in diesem Browser gespeichert. Mit Export und Import kannst du sie auf ein anderes Gerät übertragen.</p>
+    <p id="transfer-status" role="status" aria-live="polite"></p>
+    <div id="dish-groups"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = ["REIS","NUDELN","KARTOFFELN","FLEISCH","FISCH","SONSTIGES"];
+const CAT_META = {
+  REIS:       { icon: "🍚", color: "#E89B2F" },
+  NUDELN:     { icon: "🍝", color: "#D45B2A" },
+  KARTOFFELN: { icon: "🥔", color: "#8B6914" },
+  FLEISCH:    { icon: "🥩", color: "#B83232" },
+  FISCH:      { icon: "🐟", color: "#2A7BB8" },
+  SONSTIGES:  { icon: "🍽️", color: "#666" },
+};
+
+const DEFAULT_DISHES = [
+  { id: 1, name: "Spaghetti Bolognese",  category: "NUDELN" },
+  { id: 2, name: "Hähnchen mit Reis",    category: "REIS" },
+  { id: 3, name: "Kartoffelsuppe",       category: "KARTOFFELN" },
+  { id: 4, name: "Lachsfilet",           category: "FISCH" },
+  { id: 5, name: "Schnitzel",            category: "FLEISCH" },
+  { id: 6, name: "Gebratener Reis",      category: "REIS" },
+  { id: 7, name: "Mac and Cheese",       category: "NUDELN" },
+  { id: 8, name: "Bratkartoffeln",       category: "KARTOFFELN" },
+];
+
+let dishes  = JSON.parse(localStorage.getItem("food:dishes")  || "null") || DEFAULT_DISHES;
+let history = JSON.parse(localStorage.getItem("food:history") || "[]");
+let excluded = new Set();
+let spinning = false;
+let spinTimer = null;
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function exportDishes() {
+  const blob = new Blob([JSON.stringify({dishes}, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "familiengerichte.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  document.getElementById("transfer-status").textContent = "Export vorbereitet.";
+}
+
+async function importDishes(input) {
+  const file = input.files[0], status = document.getElementById("transfer-status");
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.dishes;
+    if (!Array.isArray(list)) throw new Error("Format");
+    let added = 0;
+    for (const item of list) {
+      if (!item || typeof item.name !== "string" || !CATEGORIES.includes(item.category)) continue;
+      const name = item.name.trim().slice(0, 100);
+      if (!name || dishes.some(d => d.category === item.category && d.name.toLocaleLowerCase("de") === name.toLocaleLowerCase("de"))) continue;
+      let id = Date.now() + added;
+      while (dishes.some(d => d.id === id)) id++;
+      dishes.push({id, name, category:item.category}); added++;
+    }
+    save(); renderManage(); updateSpinBtn();
+    status.textContent = added + " Gerichte hinzugefügt.";
+  } catch (e) {
+    status.textContent = "Die Datei konnte nicht gelesen werden. Bitte eine passende JSON-Datei wählen.";
+  } finally { input.value = ""; }
+}
+
+function save() {
+  localStorage.setItem("food:dishes",  JSON.stringify(dishes));
+  localStorage.setItem("food:history", JSON.stringify(history));
+}
+
+function available() {
+  return dishes.filter(d => !excluded.has(d.category));
+}
+
+// ── TABS ─────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  document.querySelector(`.tab-btn[onclick="switchTab('${name}')"]`).classList.add("active");
+  if (name === "manage") renderManage();
+}
+
+// ── FILTERS ──────────────────────────────────────────
+function renderFilters() {
+  const row = document.getElementById("filter-row");
+  row.innerHTML = "";
+  CATEGORIES.filter(c => c !== "SONSTIGES").forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "cat-chip" + (excluded.has(cat) ? " excluded" : "");
+    btn.textContent = CAT_META[cat].icon + " " + cat;
+    btn.onclick = () => {
+      excluded.has(cat) ? excluded.delete(cat) : excluded.add(cat);
+      renderFilters();
+      updateSpinBtn();
+    };
+    row.appendChild(btn);
+  });
+}
+
+function updateSpinBtn() {
+  const av = available();
+  const btn = document.getElementById("spin-btn");
+  btn.disabled = spinning || av.length === 0;
+  btn.textContent = spinning
+    ? "Würfelt…"
+    : `Zufälliges Gericht wählen  ·  ${av.length} verfügbar`;
+}
+
+// ── SPIN ─────────────────────────────────────────────
+function spin() {
+  const av = available();
+  if (spinning || av.length === 0) return;
+  spinning = true;
+  updateSpinBtn();
+  clearTimeout(spinTimer);
+
+  const box = document.getElementById("slot-box");
+  box.classList.remove("settled");
+
+  const final = av[Math.floor(Math.random() * av.length)];
+  const steps = 28;
+  let step = 0;
+
+  function tick() {
+    if (step >= steps) {
+      setSlot(final, true);
+      spinning = false;
+      updateSpinBtn();
+      const time = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      history.unshift({ dish: final, time });
+      history = history.slice(0, 7);
+      save();
+      renderHistory();
+      return;
+    }
+    let pick;
+    do { pick = av[Math.floor(Math.random() * av.length)]; }
+    while (av.length > 1 && pick.id === final.id && step < steps - 2);
+    setSlot(pick, false);
+    step++;
+    const delay = 40 + Math.pow(step / steps, 2.5) * 340;
+    spinTimer = setTimeout(tick, delay);
+  }
+  tick();
+}
+
+function setSlot(dish, settle) {
+  const box = document.getElementById("slot-box");
+  const m = CAT_META[dish.category];
+  box.innerHTML = `
+    <div class="slot-cat-label" style="color:${m.color}">${m.icon} ${dish.category}</div>
+    <div class="slot-name${settle ? " settled" : " spinning"}">${escapeHTML(dish.name)}</div>
+  `;
+  if (settle) setTimeout(() => box.classList.add("settled"), 50);
+}
+
+// ── HISTORY ───────────────────────────────────────────
+function renderHistory() {
+  const sec = document.getElementById("history-section");
+  const list = document.getElementById("history-list");
+  if (history.length === 0) { sec.style.display = "block"; list.innerHTML = '<p class="empty">Noch kein Gericht gewählt.</p>'; return; }
+  sec.style.display = "block";
+  list.innerHTML = history.map((h, i) => {
+    const m = CAT_META[h.dish.category];
+    return `
+      <div class="history-item" style="opacity:${Math.max(0.3, 1 - i * 0.1)}">
+        <div class="history-left">
+          <span>${m.icon}</span>
+          <span class="history-name" style="font-weight:${i===0?600:400}">${escapeHTML(h.dish.name)}</span>
+          <span class="history-cat">${h.dish.category}</span>
+        </div>
+        <span class="history-time">${escapeHTML(h.time)}</span>
+      </div>`;
+  }).join("");
+}
+
+// ── MANAGE ────────────────────────────────────────────
+function renderManage() {
+  const groups = document.getElementById("dish-groups");
+  const countEl = document.getElementById("dish-count");
+  countEl.textContent = dishes.length + " Gerichte gespeichert";
+
+  groups.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const list = dishes.filter(d => d.category === cat);
+    if (list.length === 0) return;
+    const div = document.createElement("div");
+    div.className = "cat-group";
+    div.innerHTML = `
+      <p class="section-label">${CAT_META[cat].icon} ${cat} <span style="font-weight:400;opacity:.6">(${list.length})</span></p>
+      <div class="dish-list">
+        ${list.map(d => `
+          <div class="dish-item">
+            <span class="dish-item-name">${escapeHTML(d.name)}</span>
+            <button class="delete-btn" onclick="deleteDish(${d.id})">×</button>
+          </div>`).join("")}
+      </div>`;
+    groups.appendChild(div);
+  });
+
+  if (dishes.length === 0) {
+    groups.innerHTML = `<p class="empty">Noch keine Gerichte. Füge welche hinzu!</p>`;
+  }
+}
+
+function addDish() {
+  const nameEl = document.getElementById("new-name");
+  const catEl  = document.getElementById("new-cat");
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  dishes.push({ id: Date.now(), name, category: catEl.value });
+  save();
+  nameEl.value = "";
+  renderManage();
+}
+
+function deleteDish(id) {
+  dishes = dishes.filter(d => d.id !== id);
+  save();
+  renderManage();
+}
+
+// ── INIT ─────────────────────────────────────────────
+function init() {
+  // populate category select
+  const sel = document.getElementById("new-cat");
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+  renderFilters();
+  updateSpinBtn();
+  renderHistory();
+  document.getElementById("dish-count").textContent = dishes.length + " Gerichte gespeichert";
+}
+
+init();
+</script>
+</body>
+</html>

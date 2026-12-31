@@ -308,6 +308,24 @@
   .games:has(> .game:nth-child(7):last-child) > .game:nth-child(n+5) { grid-column:span 4; }
 }
 </style>
+<style>
+  .meal { --ink:#643c24; --action:#f5d9ae; --border:#e6c497; }
+  .meal .art { background:linear-gradient(155deg,#fff1ce,#f3d9b1 68%,#d1dca8 68%); }
+  .meal .art:before { background:#fff7d7; left:56%; width:32%; }
+  .meal .plate { font-size:1em; left:28%; top:20%; }
+  .meal .carrot { font-size:.55em; left:8%; bottom:11%; transform:rotate(-12deg); }
+  .meal .pot { font-size:.57em; right:8%; bottom:9%; }
+  @media(min-width:691px) {
+    .games:has(> .game:nth-child(8):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  }
+  @media(min-width:691px) and (max-width:949px) and (orientation:portrait) {
+    .games:has(> .game:nth-child(8):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); }
+    .games:has(> .game:nth-child(8):last-child) .art { font-size:clamp(32px,5.3vw,58px); }
+    .games:has(> .game:nth-child(8):last-child) .details { padding:5px 5px 3px; gap:2px; }
+    .games:has(> .game:nth-child(8):last-child) .details h2 { font-size:clamp(17px,2.5vw,24px); }
+    .games:has(> .game:nth-child(8):last-child) .play { min-height:34px; }
+  }
+</style>
 </head>
 <body>
   <main>
@@ -399,6 +417,18 @@
           <h2>Lernwerkstatt</h2>
           <p>Mathe, Lesen, Laute und Knobeleien entdecken</p>
           <span class="play"><span class="triangle"></span> Entdecken</span>
+        </div>
+      </a>
+      <a class="game meal" href="./essens-zufallsgenerator/" aria-label="Essens-Zufallsgenerator öffnen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration plate">🍽️</span>
+          <span class="illustration carrot">🥕</span>
+          <span class="illustration pot">🍲</span>
+        </div>
+        <div class="details">
+          <h2>Essens-Zufallsgenerator</h2>
+          <p>Gemeinsam ein Familiengericht auswählen</p>
+          <span class="play"><span class="triangle"></span> Öffnen</span>
         </div>
       </a>
     </nav>
