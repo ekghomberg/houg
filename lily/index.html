@@ -18,7 +18,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 .bruch{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.82em;margin:0 .1em}
 .bruch i{font-style:normal;padding:0 .2em}.bruch i:first-child{border-bottom:.09em solid currentColor}
 
-/* ---------- Kopfleiste ---------- */
+/* ---------- Kopfleiste ---------- */\n.portal-link{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid #ffffff36;color:#eef4ff;background:#ffffff0b;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap;flex:none}.portal-link:hover{background:#ffffff18;border-color:#ffffff72}
 #hud{position:absolute;left:0;right:0;top:0;height:var(--hudh);display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px 24px 0;background:linear-gradient(#04050af0,#04050a00);font-family:var(--hud);pointer-events:none;z-index:4}
 #hud>*{pointer-events:auto}
 .lbl{font-size:11px;letter-spacing:.3em;color:var(--leise);text-transform:uppercase;white-space:nowrap}
@@ -367,7 +367,7 @@ ERKLÄRUNG: Re-gen-bo-gen.
       <div id="hud-r">
         <div><div class="lbl">Tresorcode</div><div id="slots"></div></div>
         <div id="uhr"><div class="lbl">Zeit</div><div id="zeit">20:00</div></div>
-        <button id="ton" type="button" aria-label="Ton aus" title="Ton an oder aus">
+        <a id="portal-link" class="portal-link" href="../" aria-label="Zur Spieleübersicht" title="Zur Spieleübersicht"><span aria-hidden="true">⌂</span><span class="portal-label">Übersicht</span></a>\n        <button id="ton" type="button" aria-label="Ton aus" title="Ton an oder aus">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path id="ton-welle" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
         </button>
       </div>
