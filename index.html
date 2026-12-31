@@ -246,6 +246,29 @@
   .play { min-height: clamp(36px, 5vh, 44px); font-size: clamp(15px, 1.7vw, 20px); }
 }
 </style>
+<style>
+.summit { --ink:#355449; --action:#d1e5c4; --border:#b8d1ae; }
+.summit .art { background:linear-gradient(160deg,#d9eff6,#b7dccc 69%,#89b88f 69%); }
+.summit .art:before { background:#ffefb5; left:62%; }
+.summit .peak { font-size:.96em; left:7%; top:28%; }
+.summit .climber { font-size:.72em; left:39%; top:24%; transform:rotate(-8deg); }
+.summit .flag { font-size:.48em; right:11%; top:9%; }
+@media (min-width: 1071px) {
+  .games { grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); }
+}
+@media (min-width: 691px) and (max-width: 1070px) {
+  main { max-width:1100px; }
+  .games { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.3vh,14px); }
+  .art { font-size:clamp(36px,6vw,72px); }
+  .details h2 { font-size:clamp(18px,2.4vw,25px); }
+  .details p { font-size:clamp(11px,1.2vw,14px); }
+}
+@media (min-width: 691px) and (max-height: 850px) {
+  .details { padding:6px 5px 4px; gap:3px; }
+  .details p { margin-bottom:3px; }
+  .play { min-height:clamp(36px,5vh,44px); font-size:clamp(15px,1.5vw,19px); }
+}
+</style>
 </head>
 <body>
   <main>
@@ -300,6 +323,18 @@
         <div class="details">
           <h2>Sternenreise</h2>
           <p>Lesen und Wörter entdecken</p>
+          <span class="play"><span class="triangle"></span> Spielen</span>
+        </div>
+      </a>
+      <a class="game summit" href="./gipfel/" aria-label="Gemeinsam zum Gipfel spielen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration peak">⛰️</span>
+          <span class="illustration climber">🧗‍♀️</span>
+          <span class="illustration flag">🚩</span>
+        </div>
+        <div class="details">
+          <h2>Gemeinsam zum Gipfel</h2>
+          <p>Klettert als Team hoch und helft euch gegenseitig.</p>
           <span class="play"><span class="triangle"></span> Spielen</span>
         </div>
       </a>
