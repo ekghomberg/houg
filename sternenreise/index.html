@@ -30,6 +30,43 @@ dialog{border:0;border-radius:28px;padding:0;width:min(92vw,650px);max-height:86
 @media(max-height:720px) and (min-width:850px){.shell{padding-top:14px}header{margin-bottom:14px}.game{min-height:0;padding-top:16px}.prompt-space{height:185px}.choice{min-height:96px}.choice.pic-choice .visual-card{height:120px}.choice.pic-choice{min-height:130px}.step{min-height:53px}.journey-list{gap:10px}.home{min-height:0}.game-bottom{min-height:65px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+@media (min-width: 621px) {
+  html, body { height: 100%; }
+  body { height: 100svh; min-height: 0; overflow: hidden; }
+  .shell {
+    height: 100svh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(10px, 2vh, 20px) clamp(14px, 2.2vw, 28px);
+  }
+  header { flex: 0 0 auto; margin-bottom: clamp(8px, 1.5vh, 14px); }
+  main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .home, .play-layout, .finish { flex: 1 1 auto; min-height: 0; max-height: 100%; }
+  .home, .game { min-height: 0; }
+  .game { height: 100%; }
+  .small-print { flex: 0 0 auto; margin: 8px 0 0; }
+}
+@media (min-width: 621px) and (max-height: 850px) {
+  .shell { padding-top: 10px; padding-bottom: 10px; }
+  header { margin-bottom: 8px; }
+  .home { padding: clamp(12px, 2vh, 20px); gap: clamp(12px, 2vw, 24px); }
+  .hero-art { height: clamp(88px, 18vh, 145px); }
+  .hero h1 { font-size: clamp(32px, 4vw, 50px); margin-bottom: 8px; }
+  .hero p { font-size: clamp(14px, 1.55vw, 18px); line-height: 1.35; margin-bottom: 8px; }
+  .mode { min-height: clamp(64px, 10vh, 86px); padding: clamp(8px, 1.2vh, 12px) 12px; }
+  .game { padding: clamp(10px, 1.7vh, 16px) clamp(10px, 2vw, 24px); }
+  .prompt-space { height: clamp(110px, 22vh, 185px); }
+  .choice { min-height: clamp(72px, 12vh, 96px); }
+  .choice.pic-choice { min-height: clamp(88px, 16vh, 130px); }
+  .choice.pic-choice .visual-card { height: clamp(72px, 16vh, 120px); }
+  .game-bottom { min-height: 56px; padding-top: 8px; }
+  .finish { padding: 8px; }
+  .finish .finish-icon { font-size: clamp(48px, 8vh, 80px); }
+}
+</style>
 </head>
 <body>
 <div id="skyDecor" aria-hidden="true"><div class="sky-cloud c1"></div><div class="sky-cloud c2"></div><div class="sky-cloud c3"></div><div class="sky-cloud c4"></div></div>
