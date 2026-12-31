@@ -191,14 +191,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   padding: clamp(20px, 4vw, 48px); border: 1px solid #e4e6dc; border-radius: 25px;
   background: var(--paper); box-shadow: var(--shadow); text-align: center;
 }
-.summary-mark { font-size: clamp(36px, 5vw, 58px); margin-bottom: 3px; }
-.summary h2 { font-size: clamp(24px, 3vw, 37px); margin: 0 0 8px; letter-spacing: -.04em; }
-.summary p { margin: 0 auto; max-width: 650px; color: var(--muted); font-size: clamp(14px, 1.5vw, 18px); line-height: 1.45; }
+.summary-mark { font-size: clamp(44px, 5.8vw, 68px); margin-bottom: 5px; }
+.summary h2 { font-size: clamp(30px, 3.8vw, 46px); margin: 0 0 10px; letter-spacing: -.04em; }
+.summary p { margin: 0 auto; max-width: 650px; color: var(--muted); font-size: clamp(16px, 1.8vw, 21px); line-height: 1.45; }
 .summary-stats { display: flex; justify-content: center; gap: clamp(10px, 3vw, 32px); margin: 19px 0; }
 .stat { min-width: 100px; padding: 12px 16px; border-radius: 15px; background: #f1f6ef; }
-.stat strong { display: block; font-size: clamp(22px, 3vw, 34px); color: #315f4c; }
-.stat span { font-size: 12px; color: #536d66; font-weight: 750; }
+.stat strong { display: block; font-size: clamp(30px, 3.5vw, 46px); color: #315f4c; }
+.stat span { font-size: clamp(14px, 1.2vw, 17px); color: #536d66; font-weight: 750; }
 .summary-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
+.summary .feedback { font-size: clamp(16px, 1.7vw, 20px); line-height: 1.45; padding: 14px 17px; }
+.summary-actions .action { min-height: 60px; padding: 11px 26px; font-size: clamp(19px, 1.9vw, 24px); }
+.summary .quiet { font-size: 14px !important; }
 .quiet { color: #597079; font-size: 12px !important; }
 .footer-line { text-align: center; font-size: 11px; color: #74837e; margin-top: 10px; }
 @media (max-width: 900px) {
@@ -245,6 +248,14 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .summary { padding: 19px 12px; }
   .summary-stats { gap: 7px; }
   .stat { min-width: 0; padding: 9px 10px; }
+  .summary-mark { font-size: 42px; }
+  .summary h2 { font-size: clamp(26px, 7vw, 32px); }
+  .summary p { font-size: 15px; }
+  .stat strong { font-size: clamp(24px, 7vw, 31px); }
+  .stat span { font-size: 12px; }
+  .summary .feedback { font-size: 14px; padding: 10px; }
+  .summary-actions .action { min-height: 48px; padding: 8px 12px; font-size: 15px; }
+  .summary .quiet { font-size: 12px !important; }
 }
 @media (max-height: 650px) {
   .app { gap: 6px; }
@@ -554,7 +565,7 @@ function renderTask() {
   const passage = t.passage ? '<div class="passage"><span class="passage-label">Lies den Text</span><p>' + t.passage.map(escapeHTML).join("<br>") + "</p></div>" : "";
   const word = run.id === "laute" ? '<div class="word-display"><strong>' + escapeHTML(t.prompt.match(/„([^“]+)“/) ? t.prompt.match(/„([^“]+)“/)[1] : "") + '</strong><button class="listen" id="listenWord" type="button" aria-label="Wort vorlesen">🔊 Wort hören</button></div>' : "";
   if (run.phase === "question" || run.phase === "answerRetry") {
-    const extra = run.phase === "answerRetry" ? '<div class="feedback hint"><strong>Guter Versuch.</strong> ' + escapeHTML(t.hint) + " Denk noch einmal nach und wähle erneut.</div>" : "";
+    const extra = run.phase === "answerRetry" ? '<div class="feedback hint"><strong>💡 Guter Versuch.</strong> ' + escapeHTML(t.hint) + " Denk noch einmal nach und wähle erneut.</div>" : "";
     stage.innerHTML = passage + word + '<div class="question">' + escapeHTML(t.prompt) + "</div>" +
       '<div class="choices">' + t.options.map(function (option, i) {
         return '<button class="choice" type="button" data-answer="' + i + '">' + escapeHTML(option) + "</button>";
@@ -569,7 +580,7 @@ function renderTask() {
   if (run.phase === "evidence" || run.phase === "evidenceRetry") {
     const prompt = run.phase === "evidenceRetry"
       ? '<div class="feedback hint"><strong>Such noch einmal.</strong> ' + escapeHTML(t.hint) + "</div>"
-      : '<div class="feedback"><strong>Detektivfrage:</strong> Tippe die Textstelle an, die deine Antwort belegt.</div>';
+      : '<div class="feedback"><strong>🔎 Detektivfrage:</strong> Tippe die Textstelle an, die deine Antwort belegt.</div>';
     stage.innerHTML = passage + '<div class="question">Wo steht der Beweis?</div>' +
       '<div class="choices">' + t.evidence.map(function (line, i) {
         return '<button class="choice" type="button" data-evidence="' + i + '">' + escapeHTML(line) + "</button>";
@@ -580,7 +591,7 @@ function renderTask() {
     return;
   }
   if (run.phase === "reflect") {
-    stage.innerHTML = '<div class="feedback solution"><strong>Genau nachgedacht.</strong> ' + escapeHTML(t.explain) + "</div>" +
+    stage.innerHTML = '<div class="feedback solution"><strong>✨ Genau nachgedacht.</strong> ' + escapeHTML(t.explain) + "</div>" +
       '<div class="reflect-box"><p class="reflect-title">Wie bist du auf deine Idee gekommen? Wähle eine passende Strategie:</p><div class="strategies">' +
       WORKSHOPS[run.id].reflection.map(function (label) {
         return '<button type="button" class="strategy" data-strategy="' + escapeHTML(label) + '">' + escapeHTML(label) + "</button>";
@@ -707,12 +718,12 @@ function finishRun() {
     ? " Dazu hast du " + run.reviewSolved + " Aufgabe" + (run.reviewSolved === 1 ? "" : "n") + " später noch einmal gelöst."
     : "";
   const details = run.missedNames.length
-    ? '<div class="feedback" style="text-align:left;margin-top:12px"><strong>Diese Fragen waren knifflig:</strong><br>' + run.missedNames.map(escapeHTML).join("<br>") + "</div>"
-    : '<div class="feedback" style="text-align:left;margin-top:12px"><strong>Heute lief alles im ersten Anlauf.</strong> Beim nächsten Besuch warten neue Aufgaben.</div>';
-  stage.innerHTML = '<div class="summary"><div class="summary-mark" aria-hidden="true">🌿</div>' +
-    "<h2>Runde geschafft!</h2><p>Du hast in Ruhe überlegt und deine Gedanken erklärt." + escapeHTML(reviewText) + "</p>" +
-    '<div class="summary-stats"><div class="stat"><strong>' + run.firstCore + " / " + run.coreTotal + '</strong><span>im ersten Anlauf richtig</span></div>' +
-    '<div class="stat"><strong>' + run.reviewSolved + '</strong><span>später wieder erinnert</span></div></div>' +
+    ? '<div class="feedback" style="text-align:left;margin-top:12px"><strong>💡 Diese Fragen waren knifflig:</strong><br>' + run.missedNames.map(escapeHTML).join("<br>") + "</div>"
+    : '<div class="feedback" style="text-align:left;margin-top:12px"><strong>✅ Heute lief alles im ersten Anlauf.</strong> Beim nächsten Besuch warten neue Aufgaben.</div>';
+  stage.innerHTML = '<div class="summary"><div class="summary-mark" aria-hidden="true">🌟</div>' +
+    "<h2>Runde geschafft! 🎉</h2><p>Du hast in Ruhe überlegt und deine Gedanken erklärt." + escapeHTML(reviewText) + "</p>" +
+    '<div class="summary-stats"><div class="stat"><strong>' + run.firstCore + " / " + run.coreTotal + '</strong><span>✅ im ersten Anlauf richtig</span></div>' +
+    '<div class="stat"><strong>' + run.reviewSolved + '</strong><span>🔁 später wieder erinnert</span></div></div>' +
     details + '<div class="summary-actions"><button type="button" class="action" id="againButton">Noch eine Runde</button>' +
     '<button type="button" class="action secondary" id="homeButton">Andere Werkstatt</button></div>' +
     '<p class="quiet footer-line">Jede Wiederholung hilft dabei, Wissen sicherer zu behalten.</p></div>';
