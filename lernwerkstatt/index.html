@@ -522,7 +522,7 @@ function startGame(id) {
   const bank = BANKS[id];
   const p = profile(id);
   const prior = bank.filter(function (item) { return Number(p.wrong[item.id]) > 0; });
-  const fresh = bank.filter(function (item) { return Number(p.wrong[item.id]) <= 0; });
+  const fresh = bank.filter(function (item) { return !(Number(p.wrong[item.id]) > 0); });
   const selected = shuffle(prior).concat(shuffle(fresh)).slice(0, 6);
   run = {
     id: id, title: WORKSHOPS[id].title, tasks: selected, cursor: 0, review: [], reviewIds: {},
