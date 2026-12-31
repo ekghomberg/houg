@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 .workshops {
   min-height: 0; display: grid; align-content: center;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 1.35vw, 17px);
 }
 .workshop {
@@ -146,6 +146,32 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 .word-display { display: flex; justify-content: center; align-items: center; gap: 11px; margin: -2px auto -3px; }
 .word-display strong { font-size: clamp(24px, 3.5vw, 42px); color: #365a54; letter-spacing: .02em; }
+.thinking-visual {
+  width: min(100%, 980px); margin: 0 auto; padding: clamp(10px, 1.35vw, 16px);
+  border: 1px solid #e0e9e2; border-radius: 20px;
+  background: linear-gradient(135deg, #f7fbf7, #f2f8f8);
+}
+.thinking-visual-head {
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  margin-bottom: 10px; color: #456a58; font-size: clamp(12px, 1.2vw, 15px); font-weight: 850;
+}
+.thinking-visual-head .visual-small { color: #6a7e7b; font-size: .88em; font-weight: 650; }
+.dot-pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px; }
+.dot-picture {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 7px 8px; border: 1px solid #e5ece6; border-radius: 15px; background: #fffefa;
+}
+.dot-picture-label { color: #55706d; font-size: 11px; font-weight: 750; }
+.dot-picture-number { color: #284b4b; font-size: clamp(20px, 2.4vw, 28px); line-height: 1; font-weight: 950; }
+.dot-picture svg { display: block; width: min(100%, 150px); height: auto; max-height: 84px; }
+.visual-note { margin: 8px 0 0; color: #607575; text-align: center; font-size: clamp(11px, 1.1vw, 13px); font-weight: 700; }
+.sequence-pictures { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(6px, 1vw, 11px); }
+.sequence-tile {
+  width: clamp(38px, 5vw, 58px); height: clamp(38px, 5vw, 58px); display: grid; place-items: center;
+  border: 1px solid #dce8df; border-radius: 14px; background: #fffefa;
+  color: #315a52; font-size: clamp(21px, 2.5vw, 29px); font-weight: 900;
+}
+.sequence-tile.missing { border-style: dashed; background: #fff6dc; color: #866c35; }
 .listen {
   border: 1px solid #c9ddd1; background: #edf5ef; border-radius: 12px; padding: 8px 12px;
   font-size: 13px; font-weight: 800; cursor: pointer;
@@ -310,12 +336,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
       </div>
       <div class="welcome-tag">Lernen geht vor Tempo</div>
     </section>
-    <section class="workshops" aria-label="Fünf Lernwerkstätten">
+    <section class="workshops" aria-label="Sechs Lernwerkstätten">
       <button class="workshop" style="--tint:#e7f2e7" data-game="zahlen">
         <span class="icon" aria-hidden="true">🧮</span>
         <h3>Zahlenforscherin</h3>
         <p>Zahlen bis 20 zerlegen, ergänzen und mit schlauen Rechenwegen lösen.</p>
         <span class="count" id="count-zahlen">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+      <button class="workshop" style="--tint:#e4f2f1" data-game="groesser">
+        <span class="icon" aria-hidden="true">⚖️</span>
+        <h3>Größer &amp; kleiner</h3>
+        <p>Zahlen bis 20 mit Punktbildern vergleichen, ordnen und Zeichen finden.</p>
+        <span class="count" id="count-groesser">Neue Runde mit 6 Denkaufgaben</span>
       </button>
       <button class="workshop" style="--tint:#e7f1f5" data-game="lesen">
         <span class="icon" aria-hidden="true">🔎</span>
@@ -366,6 +398,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 "use strict";
 const WORKSHOPS = {
   zahlen: { title: "Zahlenforscherin", reflection: ["Ich habe weitergezählt", "Ich habe bis zum Zehner ergänzt", "Ich habe die Zahl zerlegt"] },
+  groesser: { title: "Größer & kleiner", reflection: ["Ich habe die Einer verglichen", "Ich habe die Punkte gezählt", "Ich habe nach größer und kleiner gesucht"] },
   lesen: { title: "Lese-Detektivin", reflection: ["Ich habe die Frage genau gelesen", "Ich habe im Text nach Beweisen gesucht", "Ich habe Hinweise verbunden"] },
   laute: { title: "Wort-Labor", reflection: ["Ich habe das Wort langsam gesprochen", "Ich habe die Silben geklatscht", "Ich habe auf den Laut geachtet"] },
   laden: { title: "Mathe-Laden", reflection: ["Ich habe die Preise zerlegt", "Ich habe weitergezählt", "Ich habe zuerst bis zum Zehner gerechnet"] },
@@ -373,6 +406,11 @@ const WORKSHOPS = {
 };
 function task(id, prompt, options, correct, hint, explain, kind) {
   return { id, prompt, options, correct, hint, explain, kind: kind || "Denkaufgabe" };
+}
+function compareTask(id, prompt, options, correct, hint, explain, values) {
+  const item = task(id, prompt, options, correct, hint, explain, "Punktbild vergleichen");
+  item.visual = { type: "dots", values: values };
+  return item;
 }
 function reading(id, passage, prompt, options, correct, evidence, evidenceCorrect, hint, explain) {
   return { id, passage, prompt, options, correct, evidence, evidenceCorrect, hint, explain, kind: "Antwort + Textbeleg" };
@@ -483,8 +521,45 @@ const BANKS = {
     task("k18", "Ich bin kleiner als 10. Wenn du 2 dazuzählst, erhältst du 10. Welche Zahl bin ich?", ["7", "8", "9"], 1, "Welche Zahl plus 2 ergibt 10?", "8 + 2 = 10. Gesucht ist die 8.", "Rückwärts denken"),
     task("k19", "Was passt nicht dazu: Löffel, Gabel, Socke?", ["Löffel", "Gabel", "Socke"], 2, "Zwei Dinge benutzt man beim Essen. Welches nicht?", "Eine Socke zieht man an. Löffel und Gabel sind Essbesteck.", "Begriffe sortieren"),
     task("k20", "Welche Zahl fehlt? 20, 18, 16, □", ["13", "14", "15"], 1, "Bei jedem Schritt gehst du zwei zurück.", "20, 18, 16, 14: Die Regel ist immer minus 2.", "Zahlenmuster")
+  ],
+  groesser: [
+    compareTask("g01", "Welche Zahl ist größer: 12 oder 15?", ["12", "15", "gleich groß"], 1, "Beide Zahlen haben einen Zehner. Vergleiche die Einer.", "15 ist größer als 12, denn 5 Einer sind mehr als 2 Einer.", [12, 15]),
+    compareTask("g02", "Welche Zahl ist kleiner: 8 oder 13?", ["8", "13", "gleich groß"], 0, "Vergleiche zuerst die Zehner.", "8 ist kleiner als 13. Die 8 hat keinen ganzen Zehner.", [8, 13]),
+    compareTask("g03", "Welches Zeichen passt? 9 □ 14", ["<", ">", "="], 0, "Die geöffnete Seite des Zeichens zeigt zur größeren Zahl.", "9 ist kleiner als 14. Deshalb passt 9 < 14.", [9, 14]),
+    compareTask("g04", "Welches Zeichen passt? 17 □ 13", ["<", ">", "="], 1, "Beide Zahlen haben einen Zehner. Vergleiche die Einer.", "17 ist größer als 13. Deshalb passt 17 > 13.", [17, 13]),
+    compareTask("g05", "Welches Zeichen passt? 10 □ 10", ["<", ">", "="], 2, "Sind die beiden Zahlen verschieden oder gleich?", "Beide Zahlen sind 10. Deshalb passt das Gleichheitszeichen: 10 = 10.", [10, 10]),
+    compareTask("g06", "Welche Zahl liegt zwischen 6 und 10?", ["5", "8", "12"], 1, "Gesucht ist eine Zahl, die größer als 6 und kleiner als 10 ist.", "8 liegt zwischen 6 und 10: 6 < 8 < 10.", [6, 8, 10]),
+    compareTask("g07", "Welche Zahl ist kleiner als 11?", ["13", "9", "15"], 1, "Prüfe, welche Zahl auf der Zahlengeraden vor 11 liegt.", "9 ist kleiner als 11.", [13, 9, 15]),
+    compareTask("g08", "Ordne von klein nach groß: 8, 12, 10.", ["8, 10, 12", "8, 12, 10", "10, 8, 12"], 0, "Beginne mit der kleinsten Zahl und gehe Schritt für Schritt weiter.", "8 ist kleiner als 10 und 10 ist kleiner als 12. Die Reihenfolge ist 8, 10, 12.", [8, 10, 12]),
+    compareTask("g09", "Welche Zahl ist größer: 9 oder 12?", ["9", "12", "gleich groß"], 1, "Vergleiche die Zehner und danach die Einer.", "12 ist größer als 9, denn 12 hat schon einen ganzen Zehner.", [9, 12]),
+    compareTask("g10", "Welche Zahl ist genau 1 größer als 16?", ["15", "17", "18"], 1, "Gehe auf der Zahlengeraden einen Schritt nach 16.", "Ein Schritt nach 16 kommt die 17.", [15, 16, 17]),
+    compareTask("g11", "4 < □ < 7. Welche Zahl passt?", ["3", "5", "8"], 1, "Die Zahl muss größer als 4 und kleiner als 7 sein.", "5 liegt zwischen 4 und 7: 4 < 5 < 7.", [4, 5, 7]),
+    compareTask("g12", "Welches Zeichen passt? 18 □ 20", ["<", ">", "="], 0, "18 kommt auf der Zahlengeraden vor 20.", "18 ist kleiner als 20. Deshalb passt 18 < 20.", [18, 20]),
+    compareTask("g13", "Welche Rechnung ist gleich groß wie 14?", ["10 + 4", "12 + 1", "16 − 1"], 0, "Rechne die drei Möglichkeiten aus und vergleiche mit 14.", "10 + 4 = 14. Die anderen Rechnungen ergeben 13 und 15.", [14, 13, 15]),
+    compareTask("g14", "Welche Zahl ist am größten?", ["7", "17", "12"], 1, "Vergleiche erst die Zehnerstellen.", "17 ist am größten. Es hat einen Zehner und 7 Einer.", [7, 17, 12]),
+    compareTask("g15", "Ist 20 größer oder kleiner als 19?", ["größer", "kleiner", "gleich groß"], 0, "Welche Zahl kommt auf der Zahlengeraden später?", "20 ist um 1 größer als 19.", [20, 19]),
+    compareTask("g16", "Welche Zahl ist am kleinsten?", ["13", "9", "11"], 1, "Beginne bei der Zahlengerade links. Welche Zahl kommt zuerst?", "9 ist am kleinsten. Danach kommen 11 und 13.", [13, 9, 11]),
+    compareTask("g17", "Welche Zahl ist größer als 14, aber kleiner als 17?", ["14", "15", "17"], 1, "Die gesuchte Zahl liegt genau zwischen 14 und 17.", "15 ist größer als 14 und kleiner als 17.", [14, 15, 17]),
+    compareTask("g18", "Welches Zeichen passt? 6 □ 3", ["<", ">", "="], 1, "Welche Zahl hat mehr Einer?", "6 ist größer als 3. Deshalb passt 6 > 3.", [6, 3]),
+    compareTask("g19", "Lina hat 13 Perlen, Emma 16. Wer hat mehr? Und wie viele mehr?", ["Emma, 3", "Lina, 3", "Gleich viele"], 0, "Vergleiche die Punktbilder. Wie viele Punkte hat Emma zusätzlich?", "Emma hat 3 Perlen mehr: 16 ist um 3 größer als 13.", [13, 16]),
+    compareTask("g20", "Ordne von klein nach groß: 19, 16, 18.", ["16, 18, 19", "16, 19, 18", "18, 16, 19"], 0, "Suche zuerst die kleinste Zahl. Danach kommt die mittlere.", "16 < 18 < 19. Die Reihenfolge ist 16, 18, 19.", [16, 18, 19])
   ]
 };
+[
+  ["k01", ["2", "4", "6", "?"]],
+  ["k02", ["🟡", "🔵", "🟡", "🔵", "🟡", "?"]],
+  ["k03", ["▲", "▲", "●", "▲", "▲", "●", "?"]],
+  ["k06", ["15", "13", "11", "?"]],
+  ["k07", ["🐟", "⭐", "🐟", "⭐", "🐟", "?"]],
+  ["k10", ["3", "6", "9", "?"]],
+  ["k12", ["○", "□", "○", "□", "?"]],
+  ["k15", ["■", "▲", "■", "▲", "?"]],
+  ["k17", ["1", "3", "5", "?"]],
+  ["k20", ["20", "18", "16", "?"]]
+].forEach(function (entry) {
+  const item = BANKS.muster.find(function (question) { return question.id === entry[0]; });
+  if (item) item.visual = { type: "sequence", items: entry[1] };
+});
 const STORAGE_KEY = "lily-lernwerkstatt-v1";
 function loadProgress() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
@@ -557,6 +632,30 @@ function updateProgress() {
   const value = total ? (run.cursor / total) * 100 : 100;
   progressFill.style.width = value + "%";
 }
+function renderVisual(item) {
+  if (!item.visual) return "";
+  if (item.visual.type === "dots") {
+    const pictures = item.visual.values.map(function (value, index) {
+      const dots = Array.from({ length: 20 }, function (_, dotIndex) {
+        const x = 14 + (dotIndex % 5) * 27;
+        const y = 12 + Math.floor(dotIndex / 5) * 18;
+        const filled = dotIndex < value;
+        const color = dotIndex < 10 ? "#76a98b" : "#82b3bb";
+        return '<circle cx="' + x + '" cy="' + y + '" r="6.4" fill="' + (filled ? color : "#fffefa") + '" stroke="' + (filled ? color : "#cbd8ce") + '" stroke-width="1.5"></circle>';
+      }).join("");
+      const label = item.visual.labels && item.visual.labels[index] ? item.visual.labels[index] : "Zahl";
+      return '<div class="dot-picture"><span class="dot-picture-label">' + escapeHTML(label) + '</span><strong class="dot-picture-number">' + escapeHTML(value) + '</strong><svg viewBox="0 0 130 78" role="img" aria-label="' + escapeHTML(value + " Punkte") + '">' + dots + "</svg></div>";
+    }).join("");
+    return '<section class="thinking-visual" aria-label="Punktbilder zum Vergleichen"><div class="thinking-visual-head"><span aria-hidden="true">👀</span><span>Punktbilder</span><span class="visual-small">in Fünfergruppen geordnet</span></div><div class="dot-pictures">' + pictures + '</div><p class="visual-note">Schau genau hin: Welche Zahl ist größer oder kleiner?</p></section>';
+  }
+  if (item.visual.type === "sequence") {
+    const pieces = item.visual.items.map(function (piece) {
+      return '<span class="sequence-tile' + (piece === "?" ? " missing" : "") + '">' + escapeHTML(piece) + "</span>";
+    }).join("");
+    return '<section class="thinking-visual" aria-label="Bildfolge zum Weiterdenken"><div class="thinking-visual-head"><span aria-hidden="true">🧩</span><span>Schau auf die Bildfolge</span><span class="visual-small">Was kommt als Nächstes?</span></div><div class="sequence-pictures">' + pieces + "</div></section>";
+  }
+  return "";
+}
 function renderTask() {
   if (!run || !run.task) return;
   const t = run.task;
@@ -564,9 +663,10 @@ function renderTask() {
   updateProgress();
   const passage = t.passage ? '<div class="passage"><span class="passage-label">Lies den Text</span><p>' + t.passage.map(escapeHTML).join("<br>") + "</p></div>" : "";
   const word = run.id === "laute" ? '<div class="word-display"><strong>' + escapeHTML(t.prompt.match(/„([^“]+)“/) ? t.prompt.match(/„([^“]+)“/)[1] : "") + '</strong><button class="listen" id="listenWord" type="button" aria-label="Wort vorlesen">🔊 Wort hören</button></div>' : "";
+  const visual = renderVisual(t);
   if (run.phase === "question" || run.phase === "answerRetry") {
     const extra = run.phase === "answerRetry" ? '<div class="feedback hint"><strong>💡 Guter Versuch.</strong> ' + escapeHTML(t.hint) + " Denk noch einmal nach und wähle erneut.</div>" : "";
-    stage.innerHTML = passage + word + '<div class="question">' + escapeHTML(t.prompt) + "</div>" +
+    stage.innerHTML = passage + word + visual + '<div class="question">' + escapeHTML(t.prompt) + "</div>" +
       '<div class="choices">' + t.options.map(function (option, i) {
         return '<button class="choice" type="button" data-answer="' + i + '">' + escapeHTML(option) + "</button>";
       }).join("") + "</div>" + extra;
@@ -591,7 +691,7 @@ function renderTask() {
     return;
   }
   if (run.phase === "reflect") {
-    stage.innerHTML = '<div class="feedback solution"><strong>✨ Genau nachgedacht.</strong> ' + escapeHTML(t.explain) + "</div>" +
+    stage.innerHTML = visual + '<div class="feedback solution"><strong>✨ Genau nachgedacht.</strong> ' + escapeHTML(t.explain) + "</div>" +
       '<div class="reflect-box"><p class="reflect-title">Wie bist du auf deine Idee gekommen? Wähle eine passende Strategie:</p><div class="strategies">' +
       WORKSHOPS[run.id].reflection.map(function (label) {
         return '<button type="button" class="strategy" data-strategy="' + escapeHTML(label) + '">' + escapeHTML(label) + "</button>";
@@ -610,7 +710,7 @@ function renderTask() {
   if (run.phase === "solution") {
     const correctText = t.options[t.correct];
     const proof = t.evidence ? '<div class="feedback"><strong>Textbeleg:</strong> „' + escapeHTML(t.evidence[t.evidenceCorrect]) + '“</div>' : "";
-    stage.innerHTML = passage + '<div class="question">Die passende Antwort ist: ' + escapeHTML(correctText) + "</div>" + proof +
+    stage.innerHTML = passage + visual + '<div class="question">Die passende Antwort ist: ' + escapeHTML(correctText) + "</div>" + proof +
       '<div class="feedback solution"><strong>Merke:</strong> ' + escapeHTML(t.explain) + '</div>' +
       '<div class="action-row"><button type="button" class="action" id="nextButton">Weiter</button></div>';
     document.getElementById("nextButton").addEventListener("click", nextTask);
