@@ -28,6 +28,30 @@ dialog{background:linear-gradient(145deg,#154760,#082f48);color:var(--ink);borde
 @media(max-height:650px) and (min-width:650px){.shell{padding:8px 12px;gap:8px}.brand-mark{width:37px;height:37px;border-radius:12px}.brand-mark svg{width:26px;height:26px}.brand p{font-size:11px}.race{padding:7px 14px 8px}.race-top{margin-bottom:1px}.track-board{grid-template-rows:43px 43px}.racer{height:43px}.players{min-height:260px;gap:10px}.player{padding:10px}.avatar{width:42px;height:42px;border-radius:11px}.question-area{min-height:96px;padding:6px 0;gap:5px}.answer-row{min-height:73px}.answer{font-size:38px}.papa .answer{font-size:32px}.foot{margin-top:8px;min-height:28px}.bonus{padding:6px 9px}.prompt{font-size:44px}.papa .prompt{font-size:37px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.bubble{display:none}}
 </style>
+<style>
+@media (min-width: 650px) {
+  html, body { height: 100%; }
+  body { height: 100svh; min-height: 0; overflow: hidden; }
+  .shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    gap: clamp(6px, 1.2vh, 12px);
+    padding-top: clamp(8px, 1.8vh, 16px);
+    padding-bottom: clamp(8px, 1.8vh, 14px);
+  }
+  .players, .player { min-height: 0; }
+}
+@media (min-width: 650px) and (max-height: 850px) {
+  .shell { gap: clamp(5px, 1vh, 9px); }
+  .race { padding-top: 8px; padding-bottom: 9px; }
+  .race-top { margin-bottom: 2px; }
+  .players { flex: 1 1 auto; }
+  .question-area { min-height: 0; padding: 6px 0; gap: clamp(4px, .8vh, 7px); }
+  .answer-row { min-height: clamp(68px, 11vh, 92px); }
+  .foot { margin-top: 6px; min-height: 30px; }
+}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
