@@ -371,6 +371,24 @@ const DEFAULT_DISHES = [
   {"id":20,"name":"Hackbällchen in Tomatensoße","category":"FLEISCH"},
   {"id":21,"name":"Pizza Margherita","category":"SONSTIGES"},
   {"id":22,"name":"Pfannkuchen","category":"SONSTIGES"},
+  {"id":23,"name":"Nudeln mit Pesto","category":"NUDELN"},
+  {"id":24,"name":"Nudeln mit Lachs-Sahne-Soße","category":"NUDELN"},
+  {"id":25,"name":"Gnocchi in Tomaten-Sahne-Soße","category":"NUDELN"},
+  {"id":26,"name":"Kartoffeln mit Spinat und Spiegelei","category":"KARTOFFELN"},
+  {"id":27,"name":"Kartoffel-Gemüse-Pfanne","category":"KARTOFFELN"},
+  {"id":28,"name":"Kroketten mit Hähnchengeschnetzeltem","category":"KARTOFFELN"},
+  {"id":29,"name":"Schupfnudeln mit Apfelmus","category":"KARTOFFELN"},
+  {"id":30,"name":"Bauernfrühstück","category":"KARTOFFELN"},
+  {"id":31,"name":"Paprikaschoten mit Reis und Hackfleisch","category":"REIS"},
+  {"id":32,"name":"Tomatenreis mit Gyros","category":"REIS"},
+  {"id":33,"name":"Hähnchen süß-sauer mit Reis","category":"REIS"},
+  {"id":34,"name":"Königsberger Klopse mit Reis","category":"REIS"},
+  {"id":35,"name":"Reis mit Putenrahmgeschnetzeltem","category":"REIS"},
+  {"id":36,"name":"Hotdogs","category":"FLEISCH"},
+  {"id":37,"name":"Putenschnitzel mit Kroketten","category":"FLEISCH"},
+  {"id":38,"name":"Hähnchenspieße mit Gemüse","category":"FLEISCH"},
+  {"id":39,"name":"Gyros mit Fladenbrot und Tzatziki","category":"FLEISCH"},
+  {"id":40,"name":"Hühnernudelsuppe","category":"SONSTIGES"},
 ];
 
 let dishes  = JSON.parse(localStorage.getItem("food:dishes")  || "null") || DEFAULT_DISHES;
@@ -387,6 +405,19 @@ if (!localStorage.getItem("food:family-selection-20261231")) {
   }
   localStorage.setItem("food:dishes", JSON.stringify(dishes));
   localStorage.setItem("food:family-selection-20261231", "1");
+}
+// Second family selection: merge once without removing local dishes.
+if (!localStorage.getItem("food:family-selection-20261231-b")) {
+  const key = name => name.trim().normalize("NFC").toLocaleLowerCase("de");
+  for (const [name, category] of [["Nudeln mit Pesto","NUDELN"],["Nudeln mit Lachs-Sahne-Soße","NUDELN"],["Gnocchi in Tomaten-Sahne-Soße","NUDELN"],["Kartoffeln mit Spinat und Spiegelei","KARTOFFELN"],["Kartoffel-Gemüse-Pfanne","KARTOFFELN"],["Kroketten mit Hähnchengeschnetzeltem","KARTOFFELN"],["Schupfnudeln mit Apfelmus","KARTOFFELN"],["Bauernfrühstück","KARTOFFELN"],["Paprikaschoten mit Reis und Hackfleisch","REIS"],["Tomatenreis mit Gyros","REIS"],["Hähnchen süß-sauer mit Reis","REIS"],["Königsberger Klopse mit Reis","REIS"],["Reis mit Putenrahmgeschnetzeltem","REIS"],["Hotdogs","FLEISCH"],["Putenschnitzel mit Kroketten","FLEISCH"],["Hähnchenspieße mit Gemüse","FLEISCH"],["Gyros mit Fladenbrot und Tzatziki","FLEISCH"],["Hühnernudelsuppe","SONSTIGES"]]) {
+    if (!dishes.some(d => key(d.name) === key(name))) {
+      let id = Date.now();
+      while (dishes.some(d => d.id === id)) id++;
+      dishes.push({id, name, category});
+    }
+  }
+  localStorage.setItem("food:dishes", JSON.stringify(dishes));
+  localStorage.setItem("food:family-selection-20261231-b", "1");
 }
 let history = JSON.parse(localStorage.getItem("food:history") || "[]");
 let excluded = new Set();
