@@ -269,6 +269,21 @@
   .play { min-height:clamp(36px,5vh,44px); font-size:clamp(15px,1.5vw,19px); }
 }
 </style>
+<style>
+  .zwerg { --ink:#503c83; --action:#e1d6f7; --border:#c7b6e4; }
+  .zwerg .art { background:linear-gradient(155deg,#eee2fb,#d2c8f0 69%,#a7cbb4 69%); }
+  .zwerg .art:before { background:#fff0bd; left:55%; }
+  .zwerg .dwarf { font-size:1.04em; left:29%; top:21%; transform:rotate(-7deg); }
+  .zwerg .book { font-size:.58em; right:10%; bottom:10%; transform:rotate(8deg); }
+  .zwerg .star { font-size:.43em; left:9%; bottom:13%; }
+  @media(min-width:691px) and (max-width:1249px) {
+    .games { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  }
+  @media(min-width:1250px) {
+    .games { grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); }
+    .details h2 { font-size:clamp(18px,1.7vw,26px); }
+  }
+</style>
 </head>
 <body>
   <main>
@@ -338,7 +353,20 @@
           <span class="play"><span class="triangle"></span> Spielen</span>
         </div>
       </a>
+      <a class="game zwerg" href="./zwergenlernland/" aria-label="Zwergenlernland spielen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration dwarf">🧙</span>
+          <span class="illustration book">📖</span>
+          <span class="illustration star">⭐</span>
+        </div>
+        <div class="details">
+          <h2>Zwergenlernland</h2>
+          <p>Wörter hören, kombinieren und Geschichten lösen</p>
+          <span class="play"><span class="triangle"></span> Spielen</span>
+        </div>
+      </a>
     </nav>
   </main>
 </body>
 </html>
+
