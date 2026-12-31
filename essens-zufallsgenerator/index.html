@@ -357,9 +357,37 @@ const DEFAULT_DISHES = [
   { id: 6, name: "Gebratener Reis",      category: "REIS" },
   { id: 7, name: "Mac and Cheese",       category: "NUDELN" },
   { id: 8, name: "Bratkartoffeln",       category: "KARTOFFELN" },
+  {"id":9,"name":"Nudeln mit Tomatensoße","category":"NUDELN"},
+  {"id":10,"name":"Lasagne","category":"NUDELN"},
+  {"id":11,"name":"Fischstäbchen mit Kartoffeln","category":"FISCH"},
+  {"id":12,"name":"Bratkartoffeln mit Spiegelei","category":"KARTOFFELN"},
+  {"id":13,"name":"Hühnerfrikassee","category":"REIS"},
+  {"id":14,"name":"Mildes Hähnchencurry","category":"REIS"},
+  {"id":15,"name":"Milchreis mit Zimt und Zucker","category":"REIS"},
+  {"id":16,"name":"Reis mit Gemüse und Hackfleisch","category":"REIS"},
+  {"id":17,"name":"Schnitzel mit Pommes","category":"FLEISCH"},
+  {"id":18,"name":"Lachs mit Reis","category":"FISCH"},
+  {"id":19,"name":"Bratwurst mit Kartoffelpüree","category":"FLEISCH"},
+  {"id":20,"name":"Hackbällchen in Tomatensoße","category":"FLEISCH"},
+  {"id":21,"name":"Pizza Margherita","category":"SONSTIGES"},
+  {"id":22,"name":"Pfannkuchen","category":"SONSTIGES"},
 ];
 
 let dishes  = JSON.parse(localStorage.getItem("food:dishes")  || "null") || DEFAULT_DISHES;
+// Apply the selected family dishes once per browser, preserving local entries.
+const FAMILY_SELECTION = [["Spaghetti Bolognese","NUDELN"],["Nudeln mit Tomatensoße","NUDELN"],["Lasagne","NUDELN"],["Fischstäbchen mit Kartoffeln","FISCH"],["Bratkartoffeln mit Spiegelei","KARTOFFELN"],["Hähnchen mit Reis","REIS"],["Hühnerfrikassee","REIS"],["Mildes Hähnchencurry","REIS"],["Milchreis mit Zimt und Zucker","REIS"],["Reis mit Gemüse und Hackfleisch","REIS"],["Schnitzel mit Pommes","FLEISCH"],["Lachs mit Reis","FISCH"],["Bratwurst mit Kartoffelpüree","FLEISCH"],["Hackbällchen in Tomatensoße","FLEISCH"],["Pizza Margherita","SONSTIGES"],["Pfannkuchen","SONSTIGES"]];
+if (!localStorage.getItem("food:family-selection-20261231")) {
+  const key = name => name.trim().normalize("NFC").toLocaleLowerCase("de");
+  for (const [name, category] of FAMILY_SELECTION) {
+    if (!dishes.some(d => key(d.name) === key(name))) {
+      let id = Date.now();
+      while (dishes.some(d => d.id === id)) id++;
+      dishes.push({id, name, category});
+    }
+  }
+  localStorage.setItem("food:dishes", JSON.stringify(dishes));
+  localStorage.setItem("food:family-selection-20261231", "1");
+}
 let history = JSON.parse(localStorage.getItem("food:history") || "[]");
 let excluded = new Set();
 let spinning = false;
