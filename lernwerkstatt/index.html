@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<title>Lernwerkstatt für Lily</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #203b42;
+  --muted: #587078;
+  --paper: #fffefa;
+  --line: #dce5df;
+  --green: #2d6654;
+  --green-soft: #dcefe4;
+  --blue-soft: #e2f1f5;
+  --pink-soft: #f8e8ec;
+  --yellow-soft: #fff3d4;
+  --lavender-soft: #eeeafb;
+  --shadow: 0 8px 26px #27464312;
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+  background: #f7f5ee;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  background:
+    radial-gradient(ellipse at 9% 0%, #fff8df 0, transparent 38%),
+    radial-gradient(ellipse at 100% 100%, #dcefe7 0, transparent 42%),
+    #f7f5ee;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.app {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(8px, 1.4vh, 15px);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.topbar {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark {
+  width: 42px; height: 42px; flex: 0 0 42px; border-radius: 15px;
+  display: grid; place-items: center; background: #e1eee1; font-size: 24px;
+}
+.brand h1 { margin: 0; font-size: clamp(20px, 2.4vw, 29px); line-height: 1.05; letter-spacing: -.035em; }
+.brand p { margin: 3px 0 0; font-size: clamp(11px, 1.1vw, 14px); color: var(--muted); font-weight: 650; }
+.local-note { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; color: var(--muted); text-align: right; }
+.site-home { color: #355d4d; font-size: 12px; font-weight: 850; text-decoration: none; }
+.site-home:hover { text-decoration: underline; }
+.view { min-height: 0; }
+.hidden { display: none !important; }
+#homeView {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.5vh, 15px);
+}
+.welcome {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  border: 1px solid #e8e5d9; border-radius: 19px; background: #fffdf7;
+  padding: clamp(10px, 1.5vh, 15px) clamp(14px, 2vw, 23px); box-shadow: var(--shadow);
+}
+.welcome h2 { margin: 0 0 3px; font-size: clamp(17px, 1.9vw, 23px); }
+.welcome p { margin: 0; color: var(--muted); font-size: clamp(12px, 1.2vw, 15px); line-height: 1.35; }
+.welcome-tag {
+  flex: 0 0 auto; border-radius: 999px; padding: 8px 13px;
+  background: #edf4e9; color: #355a47; font-size: 12px; font-weight: 800;
+}
+.workshops {
+  min-height: 0; display: grid; align-content: center;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 1.35vw, 17px);
+}
+.workshop {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch;
+  text-align: left; padding: clamp(12px, 1.55vw, 21px); border-radius: 23px;
+  border: 2px solid #fff; box-shadow: 0 5px 0 #d9dfd6, var(--shadow);
+  background: var(--tint, #fff); cursor: pointer; transition: transform .16s ease, box-shadow .16s ease;
+}
+.workshop:focus-visible, .action:focus-visible, .choice:focus-visible, .plain-button:focus-visible, .strategy:focus-visible {
+  outline: 4px solid #2e6e72; outline-offset: 3px;
+}
+@media (hover:hover) {
+  .workshop:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #d9dfd6, 0 13px 30px #2746431d; }
+}
+.workshop:active { transform: translateY(2px); box-shadow: 0 2px 0 #d9dfd6, var(--shadow); }
+.workshop .icon {
+  width: clamp(48px, 5.3vw, 68px); height: clamp(48px, 5.3vw, 68px); border-radius: 21px;
+  display: grid; place-items: center; font-size: clamp(28px, 3.2vw, 42px); background: #ffffffc7;
+  margin-bottom: clamp(8px, 1.2vh, 13px);
+}
+.workshop h3 { margin: 0 0 7px; font-size: clamp(16px, 1.6vw, 21px); line-height: 1.12; letter-spacing: -.025em; }
+.workshop p { margin: 0; color: #536871; font-size: clamp(12px, 1.1vw, 14px); line-height: 1.38; font-weight: 600; }
+.workshop .count { margin-top: auto; padding-top: 12px; color: #64777b; font-size: 11px; font-weight: 750; }
+.home-foot {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: #536871; font-size: clamp(11px, 1vw, 13px); text-align: center;
+}
+.home-foot strong { color: #315b4a; }
+#gameView { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.game-head {
+  min-height: 42px; display: flex; justify-content: space-between; align-items: center; gap: 14px;
+}
+.plain-button {
+  background: #fffefa; border: 1px solid var(--line); border-radius: 13px;
+  min-height: 40px; padding: 7px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.plain-button:hover { background: #f2f7f1; }
+.progress-wrap { display: flex; align-items: center; gap: 11px; min-width: min(320px, 50vw); }
+.progress-label { white-space: nowrap; font-size: 13px; font-weight: 800; color: #506a6e; }
+.progress-track { flex: 1; min-width: 60px; height: 9px; border-radius: 99px; overflow: hidden; background: #e5e9e3; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: #76a98b; transition: width .2s ease; }
+.task-card {
+  min-height: 0; overflow: hidden; border-radius: 25px; border: 1px solid #e7e8df;
+  background: var(--paper); box-shadow: var(--shadow); padding: clamp(13px, 2vw, 24px);
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+}
+.task-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.task-kicker h2 { margin: 0; font-size: clamp(17px, 1.8vw, 23px); letter-spacing: -.025em; }
+.task-kicker .kind { color: #698086; font-size: 12px; font-weight: 800; }
+#stage { min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: clamp(9px, 1.4vh, 16px); }
+.passage {
+  border-left: 5px solid #8bb9a0; border-radius: 12px; background: #f2f7f1;
+  padding: 10px 14px; max-width: 980px; width: 100%; margin: 0 auto;
+}
+.passage-label { display: block; color: #456a58; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 900; margin-bottom: 3px; }
+.passage p { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(15px, 1.7vw, 22px); line-height: 1.34; }
+.question {
+  text-align: center; max-width: 1080px; width: 100%; margin: 0 auto;
+  font-size: clamp(22px, 3.1vw, 40px); line-height: 1.16; letter-spacing: -.025em; font-weight: 900;
+}
+.word-display { display: flex; justify-content: center; align-items: center; gap: 11px; margin: -2px auto -3px; }
+.word-display strong { font-size: clamp(24px, 3.5vw, 42px); color: #365a54; letter-spacing: .02em; }
+.listen {
+  border: 1px solid #c9ddd1; background: #edf5ef; border-radius: 12px; padding: 8px 12px;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.choices {
+  width: 100%; max-width: 1040px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 17px);
+}
+.choice {
+  min-width: 0; min-height: clamp(55px, 9.2vh, 94px); padding: 8px 12px;
+  background: #f5f8f6; border: 2px solid #dfe9e2; border-radius: 17px;
+  font-size: clamp(17px, 2vw, 25px); line-height: 1.15; font-weight: 900; cursor: pointer;
+}
+.choice:hover { background: #edf5ef; border-color: #aac9b5; }
+.choice.correct { background: #e3f3e7; border-color: #72ac81; }
+.choice.wrong { background: #fff0ec; border-color: #dfa393; }
+.feedback {
+  max-width: 980px; width: 100%; margin: 0 auto; border-radius: 15px;
+  padding: 11px 15px; background: #f6f7f2; color: #375047;
+  font-size: clamp(14px, 1.45vw, 18px); line-height: 1.35; font-weight: 700;
+}
+.feedback.hint { background: #fff5dd; color: #624f25; }
+.feedback.solution { background: #e8f3ed; color: #294d3f; }
+.feedback strong { font-weight: 950; }
+.reflect-box { width: 100%; max-width: 980px; margin: 0 auto; }
+.reflect-title { text-align: center; font-size: 15px; color: #4a6365; font-weight: 850; margin: 0 0 8px; }
+.strategies { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.strategy {
+  border: 1px solid #dbe5dd; border-radius: 999px; background: #fff;
+  padding: 9px 13px; min-height: 42px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.strategy.selected { background: #dcefe4; border-color: #84b399; }
+.action-row { display: flex; justify-content: center; gap: 10px; }
+.action {
+  min-height: 48px; padding: 10px 24px; border: 0; border-radius: 14px;
+  background: #2d6654; color: white; font-weight: 900; font-size: clamp(16px, 1.7vw, 20px); cursor: pointer;
+}
+.action:hover { background: #245642; }
+.action.secondary { color: #345b4c; background: #e7f1e8; border: 1px solid #cadfcf; }
+.action:disabled { opacity: .48; cursor: default; }
+.summary {
+  align-self: center; justify-self: center; width: min(900px, 100%); max-height: 100%;
+  padding: clamp(20px, 4vw, 48px); border: 1px solid #e4e6dc; border-radius: 25px;
+  background: var(--paper); box-shadow: var(--shadow); text-align: center;
+}
+.summary-mark { font-size: clamp(36px, 5vw, 58px); margin-bottom: 3px; }
+.summary h2 { font-size: clamp(24px, 3vw, 37px); margin: 0 0 8px; letter-spacing: -.04em; }
+.summary p { margin: 0 auto; max-width: 650px; color: var(--muted); font-size: clamp(14px, 1.5vw, 18px); line-height: 1.45; }
+.summary-stats { display: flex; justify-content: center; gap: clamp(10px, 3vw, 32px); margin: 19px 0; }
+.stat { min-width: 100px; padding: 12px 16px; border-radius: 15px; background: #f1f6ef; }
+.stat strong { display: block; font-size: clamp(22px, 3vw, 34px); color: #315f4c; }
+.stat span { font-size: 12px; color: #536d66; font-weight: 750; }
+.summary-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
+.quiet { color: #597079; font-size: 12px !important; }
+.footer-line { text-align: center; font-size: 11px; color: #74837e; margin-top: 10px; }
+@media (max-width: 900px) {
+  .workshops { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workshop { min-height: 0; }
+  .workshop .count { padding-top: 8px; }
+}
+@media (max-width: 600px) {
+  .app { padding: max(7px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); gap: 6px; }
+  .brand-mark { width: 35px; height: 35px; flex-basis: 35px; border-radius: 12px; font-size: 20px; }
+  .brand { gap: 7px; }
+  .brand h1 { font-size: 20px; }
+  .brand p { font-size: 10px; }
+  .local-note { font-size: 10px; max-width: 150px; }
+  .site-home { font-size: 10px; }
+  #homeView { gap: 7px; }
+  .welcome { padding: 9px 11px; border-radius: 14px; }
+  .welcome h2 { font-size: 16px; }
+  .welcome p { font-size: 11px; }
+  .welcome-tag { padding: 6px 8px; font-size: 10px; }
+  .workshops { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-content: stretch; }
+  .workshop { padding: 9px; border-radius: 16px; }
+  .workshop .icon { width: 38px; height: 38px; flex-basis: 38px; border-radius: 13px; font-size: 23px; margin-bottom: 6px; }
+  .workshop h3 { font-size: 14px; margin-bottom: 4px; }
+  .workshop p { font-size: 11px; line-height: 1.28; }
+  .workshop .count { font-size: 9px; padding-top: 5px; }
+  .home-foot { font-size: 10px; }
+  .game-head { gap: 6px; }
+  .plain-button { min-height: 37px; padding: 6px 9px; font-size: 12px; }
+  .progress-wrap { min-width: 0; flex: 1; gap: 6px; }
+  .progress-label { font-size: 11px; }
+  .task-card { padding: 11px 10px; border-radius: 17px; }
+  .task-kicker { margin-bottom: 5px; }
+  .task-kicker h2 { font-size: 17px; }
+  .task-kicker .kind { font-size: 10px; }
+  #stage { gap: 8px; }
+  .passage { padding: 8px 10px; }
+  .passage p { font-size: 15px; }
+  .question { font-size: clamp(21px, 6vw, 28px); }
+  .choices { gap: 6px; }
+  .choice { min-height: 53px; padding: 6px 7px; font-size: 16px; border-radius: 12px; }
+  .feedback { font-size: 13px; padding: 9px 10px; }
+  .action { min-height: 43px; padding: 8px 16px; }
+  .summary { padding: 19px 12px; }
+  .summary-stats { gap: 7px; }
+  .stat { min-width: 0; padding: 9px 10px; }
+}
+@media (max-height: 650px) {
+  .app { gap: 6px; }
+  .topbar { min-height: 37px; }
+  .brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+  .welcome { padding-top: 8px; padding-bottom: 8px; }
+  .workshop { padding-top: 10px; padding-bottom: 10px; }
+  .workshop .icon { width: 44px; height: 44px; font-size: 28px; margin-bottom: 6px; }
+  .workshop .count { padding-top: 5px; }
+  .task-card { padding-top: 10px; padding-bottom: 10px; }
+  #stage { gap: 7px; }
+  .choice { min-height: 48px; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .app { gap: 4px; }
+  .topbar { min-height: 33px; }
+  .brand-mark { width: 30px; height: 30px; flex-basis: 30px; font-size: 18px; }
+  .welcome { padding-top: 6px; padding-bottom: 6px; }
+  .workshop { padding: 7px; }
+  .workshop .icon { width: 32px; height: 32px; font-size: 20px; margin-bottom: 4px; }
+  .workshop h3 { font-size: 13px; }
+  .workshop p { font-size: 10px; }
+  .home-foot { font-size: 9px; }
+  #gameView { gap: 5px; }
+  .task-card { padding: 8px; }
+  .choice { min-height: 44px; font-size: 15px; }
+  .passage p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🌱</div>
+      <div><h1>Lernwerkstatt</h1><p>Lily denkt, entdeckt und erklärt</p></div>
+    </div>
+    <div class="local-note">
+      <a class="site-home hidden" id="siteHome" href="../">← Zur Spieleübersicht</a>
+      <span>Ohne Zeitdruck · Fortschritt bleibt auf diesem Gerät</span>
+    </div>
+  </header>
+
+  <main id="homeView" class="view">
+    <section class="welcome" aria-label="Willkommen">
+      <div>
+        <h2>Was möchtest du heute erforschen?</h2>
+        <p>Erst nachdenken, dann wählen. Bei jeder Aufgabe zählt auch, wie du auf deine Idee kommst.</p>
+      </div>
+      <div class="welcome-tag">Lernen geht vor Tempo</div>
+    </section>
+    <section class="workshops" aria-label="Fünf Lernwerkstätten">
+      <button class="workshop" style="--tint:#e7f2e7" data-game="zahlen">
+        <span class="icon" aria-hidden="true">🧮</span>
+        <h3>Zahlenforscherin</h3>
+        <p>Zahlen bis 20 zerlegen, ergänzen und mit schlauen Rechenwegen lösen.</p>
+        <span class="count" id="count-zahlen">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+      <button class="workshop" style="--tint:#e7f1f5" data-game="lesen">
+        <span class="icon" aria-hidden="true">🔎</span>
+        <h3>Lese-Detektivin</h3>
+        <p>Kurze Geschichten verstehen und die passende Textstelle als Beweis finden.</p>
+        <span class="count" id="count-lesen">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+      <button class="workshop" style="--tint:#f8e9ed" data-game="laute">
+        <span class="icon" aria-hidden="true">🔤</span>
+        <h3>Wort-Labor</h3>
+        <p>Anfangslaute, Endlaute und Silben genau hören und untersuchen.</p>
+        <span class="count" id="count-laute">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+      <button class="workshop" style="--tint:#fff2d6" data-game="laden">
+        <span class="icon" aria-hidden="true">🛒</span>
+        <h3>Mathe-Laden</h3>
+        <p>Preise addieren, Geld passend nutzen und überlegen, was übrig bleibt.</p>
+        <span class="count" id="count-laden">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+      <button class="workshop" style="--tint:#eeeafb" data-game="muster">
+        <span class="icon" aria-hidden="true">🧩</span>
+        <h3>Muster-Knobelei</h3>
+        <p>Regeln entdecken, Reihen fortsetzen und Hinweise logisch verbinden.</p>
+        <span class="count" id="count-muster">Neue Runde mit 6 Denkaufgaben</span>
+      </button>
+    </section>
+    <div class="home-foot"><strong>So lernen wir:</strong> ruhig probieren · Tipp nutzen · erklären · später noch einmal erinnern</div>
+  </main>
+
+  <main id="gameView" class="view hidden">
+    <div class="game-head">
+      <button class="plain-button" id="backHome">← Werkstätten</button>
+      <div class="progress-wrap">
+        <span class="progress-label" id="progressLabel">Aufgabe 1 von 6</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+    <section class="task-card" aria-live="polite">
+      <div class="task-kicker">
+        <h2 id="gameTitle">Werkstatt</h2>
+        <span class="kind" id="taskKind"></span>
+      </div>
+      <div id="stage"></div>
+    </section>
+  </main>
+</div>
+<script>
+"use strict";
+const WORKSHOPS = {
+  zahlen: { title: "Zahlenforscherin", reflection: ["Ich habe weitergezählt", "Ich habe bis zum Zehner ergänzt", "Ich habe die Zahl zerlegt"] },
+  lesen: { title: "Lese-Detektivin", reflection: ["Ich habe die Frage genau gelesen", "Ich habe im Text nach Beweisen gesucht", "Ich habe Hinweise verbunden"] },
+  laute: { title: "Wort-Labor", reflection: ["Ich habe das Wort langsam gesprochen", "Ich habe die Silben geklatscht", "Ich habe auf den Laut geachtet"] },
+  laden: { title: "Mathe-Laden", reflection: ["Ich habe die Preise zerlegt", "Ich habe weitergezählt", "Ich habe zuerst bis zum Zehner gerechnet"] },
+  muster: { title: "Muster-Knobelei", reflection: ["Ich habe die Regel gesucht", "Ich habe Schritt für Schritt geprüft", "Ich habe Formen oder Zahlen verglichen"] }
+};
+function task(id, prompt, options, correct, hint, explain, kind) {
+  return { id, prompt, options, correct, hint, explain, kind: kind || "Denkaufgabe" };
+}
+function reading(id, passage, prompt, options, correct, evidence, evidenceCorrect, hint, explain) {
+  return { id, passage, prompt, options, correct, evidence, evidenceCorrect, hint, explain, kind: "Antwort + Textbeleg" };
+}
+const BANKS = {
+  zahlen: [
+    task("z01", "8 + □ = 13. Welche Zahl fehlt?", ["4", "5", "6"], 1, "Zähle von 8 bis 13 weiter. Wie viele Schritte sind das?", "Von 8 bis 13 sind es 5 Schritte. Also ist 8 + 5 = 13.", "Lücke finden"),
+    task("z02", "Welche Zahl ergänzt 6 bis zum Zehner?", ["3", "4", "5"], 1, "Wie viele Schritte fehlen von 6 bis 10?", "6 + 4 = 10. Die 4 ergänzt bis zum Zehner.", "Zehner ergänzen"),
+    task("z03", "12 besteht aus einem Zehner und …", ["2 Einern", "3 Einern", "4 Einern"], 0, "Zähle von 10 bis 12 weiter.", "12 sind 10 und 2. Die Einerstelle zeigt die 2.", "Zahl zerlegen"),
+    task("z04", "9 + 5 = ?", ["13", "14", "15"], 1, "Geh erst von 9 zum Zehner. Wie viel von den 5 bleibt dann noch?", "9 + 1 = 10. Von den 5 bleiben 4. 10 + 4 = 14.", "Über den Zehner"),
+    task("z05", "16 − 7 = ?", ["8", "9", "10"], 1, "Von 16 erst 6 zurück bis 10. Dann noch 1 zurück.", "16 − 6 = 10 und 10 − 1 = 9.", "Zurück zum Zehner"),
+    task("z06", "7 + 8 = ?", ["14", "15", "16"], 1, "7 braucht 3 bis 10. Wie viel von der 8 ist danach noch übrig?", "7 + 3 = 10. Es bleiben 5. 10 + 5 = 15.", "Über den Zehner"),
+    task("z07", "Welche Zahl liegt genau zwischen 11 und 13?", ["10", "12", "14"], 1, "Welche Zahl kommt nach 11 und vor 13?", "Die Nachbarzahlen von 12 sind 11 und 13.", "Zahlen ordnen"),
+    task("z08", "18 besteht aus einem Zehner und …", ["6 Einern", "7 Einern", "8 Einern"], 2, "Von 10 bis 18 sind es wie viele Einer?", "18 = 10 + 8.", "Zahl zerlegen"),
+    task("z09", "13 − □ = 8. Welche Zahl fehlt?", ["4", "5", "6"], 1, "Wie viele Schritte sind es von 8 bis 13?", "Von 8 bis 13 sind es 5 Schritte. Deshalb ist 13 − 5 = 8.", "Lücke finden"),
+    task("z10", "Was ist größer: 12 + 3 oder 14?", ["12 + 3", "14", "Beide gleich groß"], 0, "Rechne 12 + 3 aus und vergleiche dann.", "12 + 3 = 15. 15 ist größer als 14.", "Vergleichen"),
+    task("z11", "Zähle in Zweierschritten zurück: 17, 15, …", ["12", "13", "14"], 1, "Bei jedem Schritt werden 2 weniger.", "17 − 2 = 15 und 15 − 2 = 13.", "Zahlenmuster"),
+    task("z12", "12 + □ = 20. Welche Zahl fehlt?", ["6", "7", "8"], 2, "Von 12 bis 20 fehlen erst 8 Schritte.", "12 + 8 = 20. Die 8 ergänzt 12 bis 20.", "Ergänzen"),
+    task("z13", "Welche Rechnung ergibt 14?", ["8 + 6", "9 + 4", "17 − 2"], 0, "Rechne jede Möglichkeit nach. Nur eine passt genau.", "8 + 6 = 14. Die anderen Ergebnisse sind 13 und 15.", "Rechnungen prüfen"),
+    task("z14", "Ich bin 3 größer als 11. Welche Zahl bin ich?", ["13", "14", "15"], 1, "Zähle drei Schritte weiter: 12, 13, …", "11 + 3 = 14.", "Zahlen beschreiben"),
+    task("z15", "19 − 9 = ?", ["9", "10", "11"], 1, "Nimm von 19 neun Einer weg. Was bleibt vom Zehner?", "19 − 9 = 10.", "Rechnen"),
+    task("z16", "5 + □ = 5. Welche Zahl passt?", ["0", "1", "5"], 0, "Wenn du nichts dazulegst, verändert sich die Zahl nicht.", "5 + 0 = 5. Die Null verändert die Summe nicht.", "Null verstehen"),
+    task("z17", "8 + 7 = ?", ["14", "15", "16"], 1, "Ergänze die 8 zuerst bis 10. Dafür nimmst du 2 von der 7.", "8 + 2 = 10. Die übrigen 5 ergeben 15.", "Zehner nutzen"),
+    task("z18", "Welche Aufgabe ergibt 12?", ["10 + 2", "8 + 3", "15 − 2"], 0, "Prüfe jede Rechnung. Bei welcher erhältst du genau 12?", "10 + 2 = 12. 8 + 3 = 11 und 15 − 2 = 13.", "Darstellungen prüfen"),
+    task("z19", "Welche Zahl ist um 2 kleiner als 15?", ["12", "13", "14"], 1, "Gehe von 15 zwei Schritte zurück.", "15 − 2 = 13.", "Nachbarzahlen"),
+    task("z20", "Mia hat 9 Perlen und bekommt 6 dazu. Wie viele sind es?", ["14", "15", "16"], 1, "Geh von 9 erst einen Schritt bis 10 und dann weiter.", "9 + 6 = 10 + 5 = 15.", "Sachaufgabe")
+  ],
+  lesen: [
+    reading("l01", ["Mia findet eine kleine Feder auf dem Weg.", "Sie legt die Feder vorsichtig in ihre Jackentasche.", "Zu Hause zeigt sie den Fund ihrem Bruder."], "Was findet Mia?", ["Eine Feder", "Einen Stein", "Ein Blatt"], 0, ["Mia findet eine kleine Feder auf dem Weg.", "Sie legt die Feder vorsichtig in ihre Jackentasche.", "Zu Hause zeigt sie den Fund ihrem Bruder."], 0, "Suche im Text nach dem Wort, das den Fund benennt.", "Im ersten Satz steht, dass Mia eine kleine Feder findet."),
+    reading("l02", ["Mia findet eine kleine Feder auf dem Weg.", "Sie legt die Feder vorsichtig in ihre Jackentasche.", "Zu Hause zeigt sie den Fund ihrem Bruder."], "Wem zeigt Mia den Fund?", ["Ihrer Freundin", "Ihrem Bruder", "Ihrer Mutter"], 1, ["Mia findet eine kleine Feder auf dem Weg.", "Sie legt die Feder vorsichtig in ihre Jackentasche.", "Zu Hause zeigt sie den Fund ihrem Bruder."], 2, "Lies den letzten Satz noch einmal.", "Im letzten Satz steht, dass Mia ihrem Bruder den Fund zeigt."),
+    reading("l03", ["Ben zieht seine Gummistiefel an.", "Draußen glänzen Pfützen auf dem Weg.", "Er springt hinein und lacht."], "Warum zieht Ben wohl Gummistiefel an?", ["Weil der Weg nass ist", "Weil es sehr heiß ist", "Weil er schlafen geht"], 0, ["Ben zieht seine Gummistiefel an.", "Draußen glänzen Pfützen auf dem Weg.", "Er springt hinein und lacht."], 1, "Welche Textstelle zeigt, wie der Weg draußen aussieht?", "Die Pfützen zeigen: Der Weg ist nass. Deshalb passen Gummistiefel."),
+    reading("l04", ["Ben zieht seine Gummistiefel an.", "Draußen glänzen Pfützen auf dem Weg.", "Er springt hinein und lacht."], "Wie fühlt sich Ben beim Pfützenspringen?", ["Traurig", "Ängstlich", "Fröhlich"], 2, ["Ben zieht seine Gummistiefel an.", "Draußen glänzen Pfützen auf dem Weg.", "Er springt hinein und lacht."], 2, "Achte auf Bens Handlung und auf das letzte Wort.", "Dass Ben in die Pfütze springt und lacht, zeigt, dass er fröhlich ist."),
+    reading("l05", ["Im Garten steht ein leerer Blumentopf.", "Lina füllt Erde hinein und steckt drei Samen dazu.", "Jeden Morgen gießt sie ein wenig Wasser."], "Was steckt Lina in die Erde?", ["Drei Samen", "Drei Steine", "Drei Blätter"], 0, ["Im Garten steht ein leerer Blumentopf.", "Lina füllt Erde hinein und steckt drei Samen dazu.", "Jeden Morgen gießt sie ein wenig Wasser."], 1, "Suche den Satz, in dem Lina etwas in die Erde steckt.", "Im zweiten Satz steht, dass Lina drei Samen in die Erde steckt."),
+    reading("l06", ["Im Garten steht ein leerer Blumentopf.", "Lina füllt Erde hinein und steckt drei Samen dazu.", "Jeden Morgen gießt sie ein wenig Wasser."], "Was macht Lina jeden Morgen?", ["Sie gießt etwas Wasser", "Sie pflückt eine Blume", "Sie stellt den Topf weg"], 0, ["Im Garten steht ein leerer Blumentopf.", "Lina füllt Erde hinein und steckt drei Samen dazu.", "Jeden Morgen gießt sie ein wenig Wasser."], 2, "Lies den letzten Satz noch einmal.", "Im letzten Satz steht, dass Lina jeden Morgen etwas Wasser gießt."),
+    reading("l07", ["Der kleine Hund wartet vor der Tür.", "Als Noor nach Hause kommt, wedelt sein Schwanz.", "Noor holt seine Leine und geht mit ihm hinaus."], "Woran merkt Noor, dass der Hund sie erkennt?", ["Am wedelnden Schwanz", "An seiner Leine", "An der Haustür"], 0, ["Der kleine Hund wartet vor der Tür.", "Als Noor nach Hause kommt, wedelt sein Schwanz.", "Noor holt seine Leine und geht mit ihm hinaus."], 1, "Welches Zeichen macht der Hund genau dann, als Noor kommt?", "Im zweiten Satz wedelt der Hund mit dem Schwanz, als Noor nach Hause kommt."),
+    reading("l08", ["Der kleine Hund wartet vor der Tür.", "Als Noor nach Hause kommt, wedelt sein Schwanz.", "Noor holt seine Leine und geht mit ihm hinaus."], "Was macht Noor als Nächstes?", ["Sie holt die Leine", "Sie macht Mittagessen", "Sie geht ins Bett"], 0, ["Der kleine Hund wartet vor der Tür.", "Als Noor nach Hause kommt, wedelt sein Schwanz.", "Noor holt seine Leine und geht mit ihm hinaus."], 2, "Schau auf den letzten Satz und finde Noors nächste Handlung.", "Noor holt die Leine und geht mit dem Hund hinaus."),
+    reading("l09", ["Auf dem Tisch liegen Papier, Schere und Kleber.", "Emil faltet das Papier in der Mitte.", "Dann schneidet er eine runde Karte aus."], "Was macht Emil zuerst mit dem Papier?", ["Er faltet es", "Er bemalt es", "Er zerreißt es"], 0, ["Auf dem Tisch liegen Papier, Schere und Kleber.", "Emil faltet das Papier in der Mitte.", "Dann schneidet er eine runde Karte aus."], 1, "Suche nach dem Wort „zuerst“ in der Reihenfolge der Sätze.", "Im zweiten Satz steht, dass Emil das Papier faltet."),
+    reading("l10", ["Auf dem Tisch liegen Papier, Schere und Kleber.", "Emil faltet das Papier in der Mitte.", "Dann schneidet er eine runde Karte aus."], "Welche Form hat die Karte?", ["Eckig", "Dreieckig", "Rund"], 2, ["Auf dem Tisch liegen Papier, Schere und Kleber.", "Emil faltet das Papier in der Mitte.", "Dann schneidet er eine runde Karte aus."], 2, "Finde das Wort, das die Form der Karte beschreibt.", "Im letzten Satz steht, dass Emil eine runde Karte ausschneidet."),
+    reading("l11", ["Am Morgen ist der Himmel grau.", "Ella nimmt ihren gelben Regenschirm mit.", "Auf dem Heimweg fallen dicke Tropfen."], "Warum nimmt Ella wohl den Schirm mit?", ["Sie erwartet vielleicht Regen", "Sie möchte malen", "Sie will einen Ball fangen"], 0, ["Am Morgen ist der Himmel grau.", "Ella nimmt ihren gelben Regenschirm mit.", "Auf dem Heimweg fallen dicke Tropfen."], 0, "Der graue Himmel ist ein Hinweis. Was könnte danach passieren?", "Der graue Himmel kündigt Regen an. Später fallen tatsächlich Tropfen."),
+    reading("l12", ["Am Morgen ist der Himmel grau.", "Ella nimmt ihren gelben Regenschirm mit.", "Auf dem Heimweg fallen dicke Tropfen."], "Was fällt auf dem Heimweg?", ["Blätter", "Dicke Regentropfen", "Schneeflocken"], 1, ["Am Morgen ist der Himmel grau.", "Ella nimmt ihren gelben Regenschirm mit.", "Auf dem Heimweg fallen dicke Tropfen."], 2, "Lies den letzten Satz genau.", "Im letzten Satz steht, dass dicke Tropfen fallen."),
+    reading("l13", ["Im Korb liegen rote und blaue Äpfel.", "Paul wählt den roten Apfel mit einem kleinen Fleck.", "Er schneidet die Stelle heraus und isst den Rest."], "Was macht Paul mit dem Fleck?", ["Er schneidet die Stelle heraus", "Er wirft alle Äpfel weg", "Er malt ihn blau an"], 0, ["Im Korb liegen rote und blaue Äpfel.", "Paul wählt den roten Apfel mit einem kleinen Fleck.", "Er schneidet die Stelle heraus und isst den Rest."], 2, "Suche die Stelle, an der Paul den Apfel bearbeitet.", "Im letzten Satz steht, dass Paul die Stelle herausschneidet."),
+    reading("l14", ["Im Korb liegen rote und blaue Äpfel.", "Paul wählt den roten Apfel mit einem kleinen Fleck.", "Er schneidet die Stelle heraus und isst den Rest."], "Welche Farbe hat der Apfel, den Paul wählt?", ["Blau", "Rot", "Grün"], 1, ["Im Korb liegen rote und blaue Äpfel.", "Paul wählt den roten Apfel mit einem kleinen Fleck.", "Er schneidet die Stelle heraus und isst den Rest."], 1, "Im zweiten Satz steht eine Farbe direkt vor dem Wort Apfel.", "Paul wählt den roten Apfel."),
+    reading("l15", ["Tariq baut einen Turm aus Holzklötzen.", "Der Turm wackelt, weil ein großer Klotz oben liegt.", "Tariq setzt den großen Klotz nach unten."], "Was verändert Tariq, damit der Turm stabiler wird?", ["Er setzt den großen Klotz nach unten", "Er nimmt alle Klötze weg", "Er stellt den Turm ins Wasser"], 0, ["Tariq baut einen Turm aus Holzklötzen.", "Der Turm wackelt, weil ein großer Klotz oben liegt.", "Tariq setzt den großen Klotz nach unten."], 2, "Vergleiche, wo der große Klotz zuerst ist und wohin Tariq ihn setzt.", "Der große Klotz liegt erst oben. Tariq setzt ihn nach unten, damit der Turm nicht so wackelt."),
+    reading("l16", ["Tariq baut einen Turm aus Holzklötzen.", "Der Turm wackelt, weil ein großer Klotz oben liegt.", "Tariq setzt den großen Klotz nach unten."], "Warum wackelt der Turm?", ["Ein großer Klotz liegt oben", "Der Turm ist aus Papier", "Tariq gießt Wasser darauf"], 0, ["Tariq baut einen Turm aus Holzklötzen.", "Der Turm wackelt, weil ein großer Klotz oben liegt.", "Tariq setzt den großen Klotz nach unten."], 1, "Suche im Text nach dem Wort „weil“.", "Im zweiten Satz steht der Grund: Ein großer Klotz liegt oben.")
+  ],
+  laute: [
+    task("w01", "Welchen Laut hörst du am Anfang von „Maus“?", ["M", "L", "S"], 0, "Sprich das Wort langsam: Mmm-aus. Was hörst du zuerst?", "„Maus“ beginnt mit dem Laut M.", "Anfangslaut"),
+    task("w02", "Wie viele Silben hat „Tomate“?", ["2", "3", "4"], 1, "Sprich langsam und klatsche: To – ma – te.", "To-ma-te hat 3 Silben.", "Silben klatschen"),
+    task("w03", "Welchen Laut hörst du am Anfang von „Sonne“?", ["F", "S", "N"], 1, "Sprich „Sonne“ langsam. Welcher Laut kommt zuerst?", "„Sonne“ beginnt mit dem Laut S.", "Anfangslaut"),
+    task("w04", "Wie viele Silben hat „Ball“?", ["1", "2", "3"], 0, "Sprich das Wort und klatsche einmal pro Silbe.", "Ball hat eine Silbe.", "Silben klatschen"),
+    task("w05", "Welchen Laut hörst du am Ende von „Bus“?", ["M", "S", "T"], 1, "Zieh das letzte Geräusch in „Bu-s“ ein wenig lang.", "„Bus“ endet mit dem Laut S.", "Endlaut"),
+    task("w06", "Welchen Laut hörst du am Anfang von „Limo“?", ["R", "L", "B"], 1, "Sprich langsam: Lllimo. Was hörst du zuerst?", "„Limo“ beginnt mit dem Laut L.", "Anfangslaut"),
+    task("w07", "Wie viele Silben hat „Banane“?", ["2", "3", "4"], 1, "Klatsche mit: Ba – na – ne.", "Ba-na-ne hat 3 Silben.", "Silben klatschen"),
+    task("w08", "Welches Wort beginnt mit demselben Laut wie „Fisch“?", ["Fenster", "Kanne", "Tasse"], 0, "Höre auf den ersten Laut in „Fisch“ und vergleiche die Wörter.", "Fisch und Fenster beginnen mit dem Laut F.", "Laute vergleichen"),
+    task("w09", "Welchen Laut hörst du am Anfang von „Rose“?", ["R", "S", "W"], 0, "Sprich „Rose“ langsam. Welcher Laut kommt zuerst?", "„Rose“ beginnt mit dem Laut R.", "Anfangslaut"),
+    task("w10", "Wie viele Silben hat „Schokolade“?", ["3", "4", "5"], 1, "Sprich in Teilen: Scho-ko-la-de. Zähle die Klatscher.", "Scho-ko-la-de hat 4 Silben.", "Silben klatschen"),
+    task("w11", "Welchen Laut hörst du am Ende von „Ball“?", ["M", "L", "T"], 1, "Sprich das Wort deutlich. Welcher Laut klingt ganz zuletzt?", "„Ball“ endet mit dem Laut L.", "Endlaut"),
+    task("w12", "Welches Wort beginnt mit demselben Laut wie „Katze“?", ["Kanne", "Mütze", "Sonne"], 0, "Vergleiche die ersten Laute, nicht die letzten Buchstaben.", "Katze und Kanne beginnen beide mit K.", "Laute vergleichen"),
+    task("w13", "Wie viele Silben hat „Elefant“?", ["2", "3", "4"], 1, "Klatsche beim Sprechen: E – le – fant.", "E-le-fant hat 3 Silben.", "Silben klatschen"),
+    task("w14", "Welchen Laut hörst du am Anfang von „Tasse“?", ["D", "T", "P"], 1, "Sprich das Wort langsam und achte auf den ersten Laut.", "„Tasse“ beginnt mit dem Laut T.", "Anfangslaut"),
+    task("w15", "Welches Wort endet mit demselben Laut wie „Ring“?", ["Sack", "Klang", "Seil"], 1, "Höre auf das Ende von „Ring“. Welches Wort endet ähnlich?", "Ring und Klang enden mit dem Laut ng.", "Endlaut"),
+    task("w16", "Wie viele Silben hat „Schmetterling“?", ["2", "3", "4"], 1, "Sprich langsam und klatsche: Schmet – ter – ling.", "Schmet-ter-ling hat 3 Silben.", "Silben klatschen"),
+    task("w17", "Welcher Buchstabe ist ein Selbstlaut?", ["M", "A", "T"], 1, "Selbstlaute kannst du lang klingen lassen: A, E, I, O, U.", "A ist ein Selbstlaut. M und T sind Mitlaute.", "Buchstaben sortieren"),
+    task("w18", "Welcher Buchstabe ist ein Selbstlaut?", ["L", "S", "E"], 2, "Sprich die Buchstaben. E kann man alleine klingen lassen.", "E ist ein Selbstlaut. L und S sind Mitlaute.", "Buchstaben sortieren"),
+    task("w19", "Welches Wort hat zwei Silben?", ["Haus", "Blume", "Mond"], 1, "Klatsche jedes Wort: Blu-me hat zwei Klatscher.", "Blu-me hat 2 Silben. Haus und Mond haben je eine.", "Silben vergleichen"),
+    task("w20", "Welchen Laut hörst du am Anfang von „Wolke“?", ["W", "L", "K"], 0, "Sprich langsam: Wwwolke. Welcher Laut startet das Wort?", "„Wolke“ beginnt mit dem Laut W.", "Anfangslaut")
+  ],
+  laden: [
+    task("m01", "Ein Apfel kostet 3 €. Du hast 10 €. Wie viel bleibt?", ["6 €", "7 €", "8 €"], 1, "Von 10 € nimmst du 3 € weg.", "10 € − 3 € = 7 €.", "Geld zurückrechnen"),
+    task("m02", "Ein Heft kostet 4 €, ein Stift 2 €. Wie viel kostet beides?", ["5 €", "6 €", "7 €"], 1, "Lege 4 € und 2 € zusammen.", "4 € + 2 € = 6 €.", "Preise addieren"),
+    task("m03", "Du hast 8 €. Ein Ball kostet 5 €. Reicht dein Geld, und wie viel bleibt?", ["Ja, 3 €", "Ja, 2 €", "Nein, es fehlen 3 €"], 0, "Vergleiche 8 € mit 5 €. Rechne dann den Unterschied.", "8 € − 5 € = 3 €. Das Geld reicht und 3 € bleiben.", "Geld vergleichen"),
+    task("m04", "Ein Buch kostet 7 €. Du bezahlst mit 10 €. Wie viel bekommst du zurück?", ["2 €", "3 €", "4 €"], 1, "Wie viele Euro fehlen von 7 bis 10?", "7 € + 3 € = 10 €. Du bekommst 3 € zurück.", "Rückgeld"),
+    task("m05", "Eine Birne kostet 2 €, eine Banane 3 €. Wie viel kosten beide?", ["4 €", "5 €", "6 €"], 1, "Zähle von 2 € noch 3 € weiter.", "2 € + 3 € = 5 €.", "Preise addieren"),
+    task("m06", "Du hast 12 €. Für ein Spiel gibst du 8 € aus. Was bleibt?", ["3 €", "4 €", "5 €"], 1, "Ergänze von 8 € bis zu deinen 12 €.", "8 € + 4 € = 12 €. Also bleiben 4 €.", "Rest bestimmen"),
+    task("m07", "Zwei Brötchen kosten je 2 €. Wie viel kosten sie zusammen?", ["3 €", "4 €", "5 €"], 1, "Du kannst 2 € + 2 € rechnen oder zweimal 2 € zählen.", "2 € + 2 € = 4 €.", "Gleiche Preise"),
+    task("m08", "Du kaufst etwas für 6 € und bezahlst mit 10 €. Wie viel Rückgeld?", ["3 €", "4 €", "5 €"], 1, "Zähle von 6 bis 10 weiter.", "Von 6 bis 10 sind es 4 €. Das ist das Rückgeld.", "Rückgeld"),
+    task("m09", "Ein Saft kostet 3 €, ein Keks 4 €. Du hast 10 €. Was bleibt?", ["2 €", "3 €", "4 €"], 1, "Rechne zuerst den Einkauf zusammen und ziehe ihn von 10 ab.", "3 € + 4 € = 7 €. 10 € − 7 € = 3 €.", "Einkauf planen"),
+    task("m10", "Du hast 5 €. Ein Spielzeug kostet 8 €. Wie viel fehlt?", ["2 €", "3 €", "4 €"], 1, "Ergänze von 5 bis 8.", "5 € + 3 € = 8 €. Es fehlen 3 €.", "Fehlbetrag"),
+    task("m11", "Welche zwei Dinge kosten zusammen genau 9 €?", ["4 € und 5 €", "3 € und 5 €", "6 € und 4 €"], 0, "Addiere bei jedem Paar die beiden Preise.", "4 € + 5 € = 9 €. Die anderen Paare kosten 8 € und 10 €.", "Preise prüfen"),
+    task("m12", "Ein Radiergummi kostet 2 €. Wie viel kosten drei davon?", ["5 €", "6 €", "7 €"], 1, "Zähle dreimal 2 €: 2, 4, …", "2 € + 2 € + 2 € = 6 €.", "Gleiche Preise"),
+    task("m13", "Du hast 15 €. Ein Buch kostet 9 €. Wie viel bleibt?", ["5 €", "6 €", "7 €"], 1, "Ergänze von 9 bis 15 oder rechne 15 − 9.", "9 € + 6 € = 15 €. Es bleiben 6 €.", "Rest bestimmen"),
+    task("m14", "Ein Stift kostet 3 €, ein Heft kostet 5 €. Du hast 10 €. Was bleibt?", ["1 €", "2 €", "3 €"], 1, "Addiere 3 € und 5 €. Dann vergleiche mit 10 €.", "3 € + 5 € = 8 €. 10 € − 8 € = 2 €.", "Einkauf planen"),
+    task("m15", "Du bezahlst 7 € mit zwei Münzen. Welche zwei Münzen passen?", ["5 € und 2 €", "5 € und 1 €", "2 € und 2 €"], 0, "Welche zwei Zahlen ergeben zusammen 7?", "5 € + 2 € = 7 €.", "Geld darstellen"),
+    task("m16", "Ein Spiel kostet 11 €. Du hast 10 €. Was stimmt?", ["Es fehlt 1 €", "Es fehlt 2 €", "Es bleibt 1 €"], 0, "Vergleiche 10 und 11. Wie groß ist der Abstand?", "11 € − 10 € = 1 €. Es fehlt ein Euro.", "Fehlbetrag"),
+    task("m17", "Eine Orange kostet 4 €. Du kaufst zwei. Wie viel kostet das?", ["7 €", "8 €", "9 €"], 1, "Zähle zweimal 4 € zusammen.", "4 € + 4 € = 8 €.", "Gleiche Preise"),
+    task("m18", "Du hast 20 €. Ein Puzzle kostet 12 €. Was bleibt?", ["7 €", "8 €", "9 €"], 1, "Von 12 bis 20 fehlen 8.", "20 € − 12 € = 8 €.", "Rest bestimmen"),
+    task("m19", "Eine Karte kostet 6 €. Zwei Karten kosten …", ["10 €", "12 €", "14 €"], 1, "Verdopple 6: 6 und noch einmal 6.", "6 € + 6 € = 12 €.", "Gleiche Preise"),
+    task("m20", "Du hast 10 €. Du kaufst für 4 € und danach für 3 €. Was bleibt?", ["2 €", "3 €", "4 €"], 1, "Wie viel gibst du insgesamt aus? Ziehe das von 10 € ab.", "4 € + 3 € = 7 €. 10 € − 7 € = 3 €.", "Mehrere Schritte")
+  ],
+  muster: [
+    task("k01", "Welche Zahl kommt als Nächstes? 2, 4, 6, …", ["7", "8", "9"], 1, "Was passiert jedes Mal von einer Zahl zur nächsten?", "Die Zahlen werden immer um 2 größer: 2, 4, 6, 8.", "Zahlenmuster"),
+    task("k02", "🟡 🔵 🟡 🔵 🟡 … Was kommt als Nächstes?", ["🟡", "🔵", "🟢"], 1, "Die zwei Farben wechseln sich immer ab.", "Auf Gelb folgt Blau, dann beginnt das Muster wieder von vorn.", "Farbmuster"),
+    task("k03", "Welche Form passt weiter? ▲ ▲ ● ▲ ▲ ● …", ["▲", "●", "■"], 0, "Suche den kleinen Baustein, der sich immer wiederholt.", "Das Muster ist Dreieck, Dreieck, Kreis. Danach kommt wieder ein Dreieck.", "Formenmuster"),
+    task("k04", "Ich bin gerade, größer als 10 und kleiner als 13. Welche Zahl bin ich?", ["11", "12", "13"], 1, "Zwischen 10 und 13 liegen 11 und 12. Welche davon ist gerade?", "12 ist gerade und liegt zwischen 10 und 13.", "Hinweise verbinden"),
+    task("k05", "Was passt nicht dazu: Apfel, Birne, Karotte?", ["Apfel", "Birne", "Karotte"], 2, "Zwei Dinge wachsen als Obst. Was ist anders?", "Karotten sind Gemüse; Apfel und Birne sind Obst.", "Sortieren"),
+    task("k06", "Welche Zahl kommt als Nächstes? 15, 13, 11, …", ["8", "9", "10"], 1, "Jede Zahl wird um 2 kleiner.", "15, 13, 11, 9: Die Regel ist immer minus 2.", "Zahlenmuster"),
+    task("k07", "🐟 ⭐ 🐟 ⭐ 🐟 … Was kommt als Nächstes?", ["🐟", "⭐", "🌙"], 1, "Fisch und Stern wechseln sich ab.", "Auf den Fisch folgt wieder der Stern.", "Bildmuster"),
+    task("k08", "Welche Form hat keine Ecken?", ["Dreieck", "Kreis", "Rechteck"], 1, "Fahre den Rand der Form mit dem Finger nach. Wo gibt es keine Spitze?", "Ein Kreis hat keine Ecken. Dreieck und Rechteck haben Ecken.", "Formen untersuchen"),
+    task("k09", "Welche Zahl aus der Auswahl ist größer als 8, kleiner als 12 und ungerade?", ["9", "10", "12"], 0, "Prüfe Größe und Gerade oder ungerade für jede Zahl.", "9 ist ungerade und liegt zwischen 8 und 12.", "Hinweise verbinden"),
+    task("k10", "Welche Zahl fehlt? 3, 6, 9, □", ["10", "11", "12"], 2, "Wie viel wird bei jedem Schritt dazugezählt?", "Es kommen immer 3 dazu. Nach 9 kommt 12.", "Zahlenmuster"),
+    task("k11", "Was passt nicht dazu: rot, blau, rund?", ["rot", "blau", "rund"], 2, "Zwei Wörter nennen Farben. Welches Wort nennt eine Form?", "„Rund“ ist eine Form. Rot und blau sind Farben.", "Merkmale sortieren"),
+    task("k12", "Welche Reihe wiederholt sich? ○ □ ○ □ …", ["○ □", "□ □", "△ ○"], 0, "Suche die zwei Formen, die sich abwechseln.", "Kreis und Quadrat wechseln sich ab. Der Baustein ist ○ □.", "Formenmuster"),
+    task("k13", "Ein Tier hat vier Beine, bellt und wedelt mit dem Schwanz. Welches Tier passt?", ["Hund", "Fisch", "Vogel"], 0, "Welches Tier kann bellen und mit dem Schwanz wedeln?", "Ein Hund hat vier Beine, kann bellen und mit dem Schwanz wedeln.", "Hinweise verbinden"),
+    task("k14", "Welche Zahl aus der Auswahl liegt zwischen 14 und 17?", ["14", "15", "17"], 1, "Gesucht ist eine Zahl, die größer als 14 und kleiner als 17 ist.", "Von diesen drei Zahlen liegt nur 15 zwischen 14 und 17.", "Zahlen ordnen"),
+    task("k15", "Welche Form kommt als Nächstes? ■ ▲ ■ ▲ …", ["■", "●", "▲"], 0, "Die beiden Formen wechseln sich ab.", "Auf das Dreieck folgt wieder das Quadrat.", "Formenmuster"),
+    task("k16", "Was passt nicht dazu: Montag, Mittwoch, Apfel?", ["Montag", "Mittwoch", "Apfel"], 2, "Zwei Wörter sind Wochentage. Was ist kein Tag?", "Ein Apfel ist ein Obst. Montag und Mittwoch sind Wochentage.", "Begriffe sortieren"),
+    task("k17", "Welche Zahl kommt als Nächstes? 1, 3, 5, …", ["6", "7", "8"], 1, "Die Zahlen werden immer um 2 größer.", "Die ungeraden Zahlen folgen aufeinander: 1, 3, 5, 7.", "Zahlenmuster"),
+    task("k18", "Ich bin kleiner als 10. Wenn du 2 dazuzählst, erhältst du 10. Welche Zahl bin ich?", ["7", "8", "9"], 1, "Welche Zahl plus 2 ergibt 10?", "8 + 2 = 10. Gesucht ist die 8.", "Rückwärts denken"),
+    task("k19", "Was passt nicht dazu: Löffel, Gabel, Socke?", ["Löffel", "Gabel", "Socke"], 2, "Zwei Dinge benutzt man beim Essen. Welches nicht?", "Eine Socke zieht man an. Löffel und Gabel sind Essbesteck.", "Begriffe sortieren"),
+    task("k20", "Welche Zahl fehlt? 20, 18, 16, □", ["13", "14", "15"], 1, "Bei jedem Schritt gehst du zwei zurück.", "20, 18, 16, 14: Die Regel ist immer minus 2.", "Zahlenmuster")
+  ]
+};
+const STORAGE_KEY = "lily-lernwerkstatt-v1";
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
+  catch (_) { return {}; }
+}
+let progress = loadProgress();
+let run = null;
+if (location.protocol !== "file:") document.getElementById("siteHome").classList.remove("hidden");
+const homeView = document.getElementById("homeView");
+const gameView = document.getElementById("gameView");
+const stage = document.getElementById("stage");
+const gameTitle = document.getElementById("gameTitle");
+const taskKind = document.getElementById("taskKind");
+const progressLabel = document.getElementById("progressLabel");
+const progressFill = document.getElementById("progressFill");
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+}
+function shuffle(items) {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = out[i]; out[i] = out[j]; out[j] = temp;
+  }
+  return out;
+}
+function profile(id) {
+  if (!progress[id]) progress[id] = { sessions: 0, firstTry: 0, wrong: {} };
+  if (!progress[id].wrong) progress[id].wrong = {};
+  return progress[id];
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (_) {}
+}
+function updateHomeCounts() {
+  Object.keys(WORKSHOPS).forEach(function (id) {
+    const p = profile(id);
+    const count = Object.values(p.wrong).filter(function (n) { return Number(n) > 0; }).length;
+    const el = document.getElementById("count-" + id);
+    if (el) el.textContent = count ? count + " Aufgabe" + (count === 1 ? "" : "n") + " kommt zuerst zur Wiederholung" : "Neue Runde mit 6 Denkaufgaben";
+  });
+}
+function startGame(id) {
+  const bank = BANKS[id];
+  const p = profile(id);
+  const prior = bank.filter(function (item) { return Number(p.wrong[item.id]) > 0; });
+  const fresh = bank.filter(function (item) { return Number(p.wrong[item.id]) <= 0; });
+  const selected = shuffle(prior).concat(shuffle(fresh)).slice(0, 6);
+  run = {
+    id: id, title: WORKSHOPS[id].title, tasks: selected, cursor: 0, review: [], reviewIds: {},
+    phase: "question", task: null, hadMistake: false, answerAttempts: 0, evidenceAttempts: 0,
+    firstCore: 0, errors: 0, coreTotal: selected.length, solved: 0, reviewSolved: 0,
+    missedNames: [], selectedStrategy: ""
+  };
+  homeView.classList.add("hidden");
+  gameView.classList.remove("hidden");
+  gameTitle.textContent = run.title;
+  run.task = run.tasks[0];
+  updateProgress();
+  renderTask();
+}
+function updateProgress() {
+  if (!run) return;
+  const total = run.tasks.length;
+  const current = Math.min(run.cursor + 1, total);
+  progressLabel.textContent = run.phase === "reflect" ? "Dein Denkweg" :
+    (run.task && run.task.review ? "Wiederholung" : "Aufgabe " + current + " von " + total);
+  const value = total ? (run.cursor / total) * 100 : 100;
+  progressFill.style.width = value + "%";
+}
+function renderTask() {
+  if (!run || !run.task) return;
+  const t = run.task;
+  taskKind.textContent = t.review ? "Später noch einmal" : t.kind;
+  updateProgress();
+  const passage = t.passage ? '<div class="passage"><span class="passage-label">Lies den Text</span><p>' + t.passage.map(escapeHTML).join("<br>") + "</p></div>" : "";
+  const word = run.id === "laute" ? '<div class="word-display"><strong>' + escapeHTML(t.prompt.match(/„([^“]+)“/) ? t.prompt.match(/„([^“]+)“/)[1] : "") + '</strong><button class="listen" id="listenWord" type="button" aria-label="Wort vorlesen">🔊 Wort hören</button></div>' : "";
+  if (run.phase === "question" || run.phase === "answerRetry") {
+    const extra = run.phase === "answerRetry" ? '<div class="feedback hint"><strong>Guter Versuch.</strong> ' + escapeHTML(t.hint) + " Denk noch einmal nach und wähle erneut.</div>" : "";
+    stage.innerHTML = passage + word + '<div class="question">' + escapeHTML(t.prompt) + "</div>" +
+      '<div class="choices">' + t.options.map(function (option, i) {
+        return '<button class="choice" type="button" data-answer="' + i + '">' + escapeHTML(option) + "</button>";
+      }).join("") + "</div>" + extra;
+    stage.querySelectorAll("[data-answer]").forEach(function (button) {
+      button.addEventListener("click", function () { answerQuestion(Number(button.dataset.answer)); });
+    });
+    const listen = document.getElementById("listenWord");
+    if (listen) listen.addEventListener("click", speakCurrentWord);
+    return;
+  }
+  if (run.phase === "evidence" || run.phase === "evidenceRetry") {
+    const prompt = run.phase === "evidenceRetry"
+      ? '<div class="feedback hint"><strong>Such noch einmal.</strong> ' + escapeHTML(t.hint) + "</div>"
+      : '<div class="feedback"><strong>Detektivfrage:</strong> Tippe die Textstelle an, die deine Antwort belegt.</div>';
+    stage.innerHTML = passage + '<div class="question">Wo steht der Beweis?</div>' +
+      '<div class="choices">' + t.evidence.map(function (line, i) {
+        return '<button class="choice" type="button" data-evidence="' + i + '">' + escapeHTML(line) + "</button>";
+      }).join("") + "</div>" + prompt;
+    stage.querySelectorAll("[data-evidence]").forEach(function (button) {
+      button.addEventListener("click", function () { answerEvidence(Number(button.dataset.evidence)); });
+    });
+    return;
+  }
+  if (run.phase === "reflect") {
+    stage.innerHTML = '<div class="feedback solution"><strong>Genau nachgedacht.</strong> ' + escapeHTML(t.explain) + "</div>" +
+      '<div class="reflect-box"><p class="reflect-title">Wie bist du auf deine Idee gekommen? Wähle eine passende Strategie:</p><div class="strategies">' +
+      WORKSHOPS[run.id].reflection.map(function (label) {
+        return '<button type="button" class="strategy" data-strategy="' + escapeHTML(label) + '">' + escapeHTML(label) + "</button>";
+      }).join("") + "</div></div>" +
+      '<div class="action-row"><button type="button" class="action" id="nextButton" disabled>Weiter</button></div>';
+    stage.querySelectorAll("[data-strategy]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        run.selectedStrategy = button.dataset.strategy;
+        stage.querySelectorAll(".strategy").forEach(function (other) { other.classList.toggle("selected", other === button); });
+        document.getElementById("nextButton").disabled = false;
+      });
+    });
+    document.getElementById("nextButton").addEventListener("click", nextTask);
+    return;
+  }
+  if (run.phase === "solution") {
+    const correctText = t.options[t.correct];
+    const proof = t.evidence ? '<div class="feedback"><strong>Textbeleg:</strong> „' + escapeHTML(t.evidence[t.evidenceCorrect]) + '“</div>' : "";
+    stage.innerHTML = passage + '<div class="question">Die passende Antwort ist: ' + escapeHTML(correctText) + "</div>" + proof +
+      '<div class="feedback solution"><strong>Merke:</strong> ' + escapeHTML(t.explain) + '</div>' +
+      '<div class="action-row"><button type="button" class="action" id="nextButton">Weiter</button></div>';
+    document.getElementById("nextButton").addEventListener("click", nextTask);
+  }
+}
+function markWrong() {
+  run.errors += 1;
+  const p = profile(run.id);
+  p.wrong[run.task.id] = (Number(p.wrong[run.task.id]) || 0) + 1;
+  saveProgress();
+  if (!run.task.review && !run.reviewIds[run.task.id]) {
+    run.review.push(Object.assign({}, run.task, { review: true }));
+    run.reviewIds[run.task.id] = true;
+  }
+  const label = run.task.prompt.replace(/\s+/g, " ").trim();
+  if (run.missedNames.indexOf(label) < 0) run.missedNames.push(label);
+}
+function clearWrong(id) {
+  const p = profile(run.id);
+  delete p.wrong[id];
+  saveProgress();
+}
+function answerQuestion(index) {
+  const t = run.task;
+  if (index === t.correct) {
+    if (t.evidence && run.id === "lesen") {
+      run.phase = "evidence";
+      renderTask();
+      return;
+    }
+    finishCorrect(!run.hadMistake && run.answerAttempts === 0);
+    return;
+  }
+  markWrong();
+  run.hadMistake = true;
+  run.answerAttempts += 1;
+  if (run.answerAttempts < 2) {
+    run.phase = "answerRetry";
+    renderTask();
+  } else {
+    run.phase = "solution";
+    renderTask();
+  }
+}
+function answerEvidence(index) {
+  const t = run.task;
+  if (index === t.evidenceCorrect) {
+    finishCorrect(!run.hadMistake && run.answerAttempts === 0 && run.evidenceAttempts === 0);
+    return;
+  }
+  markWrong();
+  run.hadMistake = true;
+  run.evidenceAttempts += 1;
+  if (run.evidenceAttempts < 2) {
+    run.phase = "evidenceRetry";
+    renderTask();
+  } else {
+    run.phase = "solution";
+    renderTask();
+  }
+}
+function finishCorrect(firstTry) {
+  const p = profile(run.id);
+  run.solved += 1;
+  if (run.task.review) {
+    run.reviewSolved += 1;
+    clearWrong(run.task.id);
+  } else if (firstTry) {
+    run.firstCore += 1;
+    p.firstTry = (Number(p.firstTry) || 0) + 1;
+    clearWrong(run.task.id);
+  } else if (!run.reviewIds[run.task.id]) {
+    run.review.push(Object.assign({}, run.task, { review: true }));
+    run.reviewIds[run.task.id] = true;
+  }
+  saveProgress();
+  run.phase = "reflect";
+  run.selectedStrategy = "";
+  renderTask();
+}
+function nextTask() {
+  if (!run) return;
+  run.cursor += 1;
+  if (run.cursor >= run.tasks.length && run.review.length && run.tasks !== run.review) {
+    run.tasks = run.review;
+    run.review = [];
+    run.cursor = 0;
+  } else if (run.cursor >= run.tasks.length) {
+    finishRun();
+    return;
+  }
+  run.task = run.tasks[run.cursor];
+  run.phase = "question";
+  run.hadMistake = false;
+  run.answerAttempts = 0;
+  run.evidenceAttempts = 0;
+  run.selectedStrategy = "";
+  renderTask();
+}
+function finishRun() {
+  const p = profile(run.id);
+  p.sessions = (Number(p.sessions) || 0) + 1;
+  saveProgress();
+  const reviewText = run.reviewSolved
+    ? " Dazu hast du " + run.reviewSolved + " Aufgabe" + (run.reviewSolved === 1 ? "" : "n") + " später noch einmal gelöst."
+    : "";
+  const details = run.missedNames.length
+    ? '<div class="feedback" style="text-align:left;margin-top:12px"><strong>Diese Fragen waren knifflig:</strong><br>' + run.missedNames.map(escapeHTML).join("<br>") + "</div>"
+    : '<div class="feedback" style="text-align:left;margin-top:12px"><strong>Heute lief alles im ersten Anlauf.</strong> Beim nächsten Besuch warten neue Aufgaben.</div>';
+  stage.innerHTML = '<div class="summary"><div class="summary-mark" aria-hidden="true">🌿</div>' +
+    "<h2>Runde geschafft!</h2><p>Du hast in Ruhe überlegt und deine Gedanken erklärt." + escapeHTML(reviewText) + "</p>" +
+    '<div class="summary-stats"><div class="stat"><strong>' + run.firstCore + " / " + run.coreTotal + '</strong><span>im ersten Anlauf richtig</span></div>' +
+    '<div class="stat"><strong>' + run.reviewSolved + '</strong><span>später wieder erinnert</span></div></div>' +
+    details + '<div class="summary-actions"><button type="button" class="action" id="againButton">Noch eine Runde</button>' +
+    '<button type="button" class="action secondary" id="homeButton">Andere Werkstatt</button></div>' +
+    '<p class="quiet footer-line">Jede Wiederholung hilft dabei, Wissen sicherer zu behalten.</p></div>';
+  progressLabel.textContent = "Runde beendet";
+  progressFill.style.width = "100%";
+  document.getElementById("againButton").addEventListener("click", function () { startGame(run.id); });
+  document.getElementById("homeButton").addEventListener("click", goHome);
+}
+function goHome() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  run = null;
+  gameView.classList.add("hidden");
+  homeView.classList.remove("hidden");
+  updateHomeCounts();
+}
+function speakCurrentWord() {
+  if (!window.speechSynthesis || !run || !run.task) return;
+  const match = run.task.prompt.match(/„([^“]+)“/);
+  if (!match) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(match[1]);
+  utterance.lang = "de-DE";
+  utterance.rate = 0.82;
+  window.speechSynthesis.speak(utterance);
+}
+document.querySelectorAll("[data-game]").forEach(function (button) {
+  button.addEventListener("click", function () { startGame(button.dataset.game); });
+});
+document.getElementById("backHome").addEventListener("click", goHome);
+updateHomeCounts();
+</script>
+</body>
+</html>
