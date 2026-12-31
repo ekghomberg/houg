@@ -26,7 +26,7 @@
       padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
     main {
-      width: min(1120px, 100%);
+      width: min(1360px, 100%);
       margin: 0 auto;
     }
     header {
@@ -44,7 +44,7 @@
     header p { font-size: clamp(18px, 2vw, 24px); margin: 0; font-weight: 700; color: #4a665a; }
     .games {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: clamp(15px, 2.4vw, 26px);
     }
     .game {
@@ -73,6 +73,7 @@
     .game:active { transform: translateY(3px); box-shadow: 0 2px 0 #dfd6c6; }
     .castle { --ink: #51416b; --action: #ded4f0; --border: #d3c7e4; }
     .ocean { --ink: #215768; --action: #b6e4e6; --border: #a7d9de; }
+    .space { --ink: #51416b; --action: #ded8f5; --border: #c9c4e7; }
     .art {
       position: relative;
       isolation: isolate;
@@ -93,6 +94,13 @@
     .ocean .art {
       background: linear-gradient(160deg, #d8f6f2, #9bdedd 69%, #7dc5c8 69%);
     }
+    .space .art {
+      background: linear-gradient(155deg, #e1e9fa, #c0c6eb 70%, #a6b0df 70%);
+    }
+    .space .art:before { background: #fff3c7; opacity: .8; left: 60%; width: 25%; }
+    .space .planet { font-size: .73em; left: 9%; top: 16%; transform: rotate(-12deg); }
+    .space .rocket { font-size: 1.01em; left: 37%; top: 23%; transform: rotate(-9deg); }
+    .space .star { font-size: .38em; right: 12%; bottom: 12%; }
     .art:before, .art:after {
       position: absolute;
       content: "";
@@ -141,7 +149,7 @@
       text-align: center;
       gap: 7px;
     }
-    h2 { font-size: clamp(23px, 2.6vw, 34px); line-height: 1.12; font-weight: 1000; letter-spacing: -.035em; margin: 0; }
+    h2 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.12; font-weight: 1000; letter-spacing: -.035em; margin: 0; }
     .details p { flex: 1; margin: 0 0 9px; color: #586760; font-size: clamp(14px, 1.45vw, 17px); line-height: 1.35; font-weight: 650; }
     .play {
       background: var(--action);
@@ -164,6 +172,12 @@
       border-bottom: 11px solid transparent;
       border-left: 17px solid currentColor;
       border-radius: 2px;
+    }
+    @media (min-width: 691px) and (max-width: 1070px) {
+      main { max-width: 810px; }
+      .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .art { aspect-ratio: 1.62; font-size: clamp(64px, 9.5vw, 104px); }
+      h2 { font-size: clamp(25px, 3.2vw, 31px); }
     }
     @media(max-width: 690px) {
       body { align-items: start; padding-top: 24px; }
@@ -232,6 +246,18 @@
         <div class="details">
           <h2>Schatzduell</h2>
           <p>Rechnen: Lily gegen Papa</p>
+          <span class="play"><span class="triangle"></span> Spielen</span>
+        </div>
+      </a>
+      <a class="game space" href="./sternenreise/" aria-label="Sternenreise spielen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration planet">🪐</span>
+          <span class="illustration rocket">🚀</span>
+          <span class="illustration star">⭐</span>
+        </div>
+        <div class="details">
+          <h2>Sternenreise</h2>
+          <p>Lesen und Wörter entdecken</p>
           <span class="play"><span class="triangle"></span> Spielen</span>
         </div>
       </a>
