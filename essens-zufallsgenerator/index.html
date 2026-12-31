@@ -389,6 +389,15 @@ const DEFAULT_DISHES = [
   {"id":38,"name":"Hähnchenspieße mit Gemüse","category":"FLEISCH"},
   {"id":39,"name":"Gyros mit Fladenbrot und Tzatziki","category":"FLEISCH"},
   {"id":40,"name":"Hühnernudelsuppe","category":"SONSTIGES"},
+  {"id":41,"name":"Spaghetti mit Fleischbällchen","category":"NUDELN"},
+  {"id":42,"name":"Gnocchi mit Hähnchen und Gemüse","category":"NUDELN"},
+  {"id":43,"name":"Hähnchen-Teriyaki mit Reis","category":"REIS"},
+  {"id":44,"name":"Reis mit Erdnusssoße und Hähnchen","category":"REIS"},
+  {"id":45,"name":"Mildes Chili con Carne mit Reis","category":"REIS"},
+  {"id":46,"name":"Hähnchen-Paprika-Reis-Pfanne","category":"REIS"},
+  {"id":47,"name":"Risotto mit Champignons","category":"REIS"},
+  {"id":48,"name":"Reis mit gebratenem Lachs und Gurke","category":"REIS"},
+  {"id":49,"name":"Kürbiscremesuppe","category":"SONSTIGES"},
 ];
 
 let dishes  = JSON.parse(localStorage.getItem("food:dishes")  || "null") || DEFAULT_DISHES;
@@ -418,6 +427,19 @@ if (!localStorage.getItem("food:family-selection-20261231-b")) {
   }
   localStorage.setItem("food:dishes", JSON.stringify(dishes));
   localStorage.setItem("food:family-selection-20261231-b", "1");
+}
+// Third family selection: merge once without removing local dishes.
+if (!localStorage.getItem("food:family-selection-20261231-c")) {
+  const key = name => name.trim().normalize("NFC").toLocaleLowerCase("de");
+  for (const [name, category] of [["Spaghetti mit Fleischbällchen","NUDELN"],["Gnocchi mit Hähnchen und Gemüse","NUDELN"],["Hähnchen-Teriyaki mit Reis","REIS"],["Reis mit Erdnusssoße und Hähnchen","REIS"],["Mildes Chili con Carne mit Reis","REIS"],["Hähnchen-Paprika-Reis-Pfanne","REIS"],["Risotto mit Champignons","REIS"],["Reis mit gebratenem Lachs und Gurke","REIS"],["Kürbiscremesuppe","SONSTIGES"]]) {
+    if (!dishes.some(d => key(d.name) === key(name))) {
+      let id = Date.now();
+      while (dishes.some(d => d.id === id)) id++;
+      dishes.push({id, name, category});
+    }
+  }
+  localStorage.setItem("food:dishes", JSON.stringify(dishes));
+  localStorage.setItem("food:family-selection-20261231-c", "1");
 }
 let history = JSON.parse(localStorage.getItem("food:history") || "[]");
 let excluded = new Set();
