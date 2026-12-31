@@ -284,6 +284,18 @@
     .details h2 { font-size:clamp(18px,1.7vw,26px); }
   }
 </style>
+<style>
+.learn { --ink:#466045; --action:#e0ebca; --border:#c5d5a5; }
+.learn .art { background:linear-gradient(155deg,#fff3d4,#e2edca 68%,#b4d2a4 68%); }
+.learn .art:before { background:#fff8ce; left:60%; width:30%; }
+.learn .book { font-size:.86em; left:11%; top:20%; transform:rotate(-9deg); }
+.learn .bulb { font-size:.57em; right:12%; top:15%; transform:rotate(8deg); }
+.learn .magnify { font-size:.58em; right:12%; bottom:10%; transform:rotate(-12deg); }
+@media (min-width:1071px) {
+  .games { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:clamp(10px,1.6vh,18px); }
+  .art { font-size:clamp(46px,6.6vw,88px); }
+}
+</style>
 </head>
 <body>
   <main>
@@ -363,6 +375,18 @@
           <h2>Zwergenlernland</h2>
           <p>Wörter hören, kombinieren und Geschichten lösen</p>
           <span class="play"><span class="triangle"></span> Spielen</span>
+        </div>
+      </a>
+      <a class="game learn" href="./lernwerkstatt/" aria-label="Lernwerkstatt öffnen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration book">📚</span>
+          <span class="illustration bulb">💡</span>
+          <span class="illustration magnify">🔎</span>
+        </div>
+        <div class="details">
+          <h2>Lernwerkstatt</h2>
+          <p>Mathe, Lesen, Laute und Knobeleien entdecken</p>
+          <span class="play"><span class="triangle"></span> Entdecken</span>
         </div>
       </a>
     </nav>
