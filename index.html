@@ -296,6 +296,18 @@
   .art { font-size:clamp(46px,6.6vw,88px); }
 }
 </style>
+<style>
+@media(min-width:691px) and (max-width:949px) {
+  .games:has(> .game:nth-child(7):last-child) { grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); }
+  .games:has(> .game:nth-child(7):last-child) > .game { grid-column:span 2; }
+  .games:has(> .game:nth-child(7):last-child) > .game:nth-child(n+4) { grid-column:span 3; }
+}
+@media(min-width:950px) {
+  .games:has(> .game:nth-child(7):last-child) { grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); }
+  .games:has(> .game:nth-child(7):last-child) > .game { grid-column:span 3; }
+  .games:has(> .game:nth-child(7):last-child) > .game:nth-child(n+5) { grid-column:span 4; }
+}
+</style>
 </head>
 <body>
   <main>
