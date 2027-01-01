@@ -34,7 +34,7 @@ body {
 }
 button { font: inherit; color: inherit; touch-action: manipulation; }
 .app {
-  height: 100vh; height: 100dvh; width: 100%;
+  height: 100vh; height: 100dvh; width: min(86vw, 1540px);
   max-width: 1540px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(9px, 1.5vh, 16px);
 }
@@ -79,7 +79,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .level-desc { min-height:2.6em; margin:0; color: #52686d; font-size: clamp(14px,1.1vw,16px); line-height: 1.38; font-weight: 650; }
 .level-meta { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #52686d; font-size: clamp(12px,1.05vw,14px); font-weight: 800; }
 .stars { color: #8c6b28; font-size: 1.25em; letter-spacing: .04em; white-space: nowrap; }
-.home-foot { display: flex; justify-content: center; align-items: center; gap: 9px; color: #536871; font-size: clamp(13px,1.2vw,16px); text-align: center; }
+.home-foot { display: flex; flex-wrap:wrap; justify-content: center; align-items: center; gap: 9px; color: #536871; font-size: clamp(13px,1.2vw,16px); text-align: center; }
 .home-foot strong { color: #315b4a; }
 .home-foot .spark { color:#d5a238; font-size:1.25em; }
 .play-view { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 10px; }
