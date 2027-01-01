@@ -285,8 +285,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   <main id="homeView" class="view home-view">
     <section class="welcome" aria-label="Uhrturm-Mission">
       <div class="welcome-copy">
-        <h2>Das Uhrwerk braucht deine Hilfe! ⚙️</h2>
-        <p>Schau auf die Zeiger, löse kleine Zeit-Rätsel und bringe Tiki sicher durch den Tag.</p>
+        <h2>Tiki ist auf Zeitreise! ⏳</h2>
+        <p>Ein Wirbelwind hat die Zeitfunken verweht. Hilf Tiki durch sechs Zeitwelten und bringe ihn zurück zum Uhrturm.</p>
       </div>
       <svg class="tower-art" viewBox="0 0 120 120" role="img" aria-label="Kleiner Uhrturm">
         <path d="M22 106h76M31 106V52h58v54M24 52l36-33 36 33" fill="#dcefe4" stroke="#3b6b58" stroke-width="4" stroke-linejoin="round"/>
@@ -300,36 +300,36 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
     <section class="levels" aria-label="Sechs Level">
       <button class="level-card" style="--tint:#e7f2e7" data-level="full">
         <span class="level-head"><span class="level-icon" aria-hidden="true">☀️</span><span class="level-title">Volle Stunden</span></span>
-        <span class="level-desc">Der lange Zeiger steht oben. Wie spät ist es?</span>
-        <span class="level-meta"><span>Level 1 · leicht</span><span class="stars" id="progress-full">☆☆☆</span></span>
+        <span class="level-desc">Sonnenportal: Finde volle Stunden und leuchte den ersten Zeitfunken an.</span>
+        <span class="level-meta"><span>Portal 1 · leicht</span><span class="stars" id="progress-full">☆☆☆</span></span>
       </button>
       <button class="level-card" style="--tint:#e7f1f5" data-level="half">
         <span class="level-head"><span class="level-icon" aria-hidden="true">🌗</span><span class="level-title">Halbe Stunden</span></span>
-        <span class="level-desc">Der lange Zeiger zeigt auf die 6. Entdecke „halb“.</span>
-        <span class="level-meta"><span>Level 2 · weiterüben</span><span class="stars" id="progress-half">☆☆☆</span></span>
+        <span class="level-desc">Im Dino-Tal entdecken die Dinos, was „halb“ auf der Uhr bedeutet.</span>
+        <span class="level-meta"><span>Portal 2 · weiterüben</span><span class="stars" id="progress-half">☆☆☆</span></span>
       </button>
       <button class="level-card" style="--tint:#fff2d6" data-level="set">
         <span class="level-head"><span class="level-icon" aria-hidden="true">⚙️</span><span class="level-title">Zeiger-Werkstatt</span></span>
-        <span class="level-desc">Stelle die Uhr selbst ein. Tippe erst Stunde, dann Minute.</span>
-        <span class="level-meta"><span>Level 3 · selber stellen</span><span class="stars" id="progress-set">☆☆☆</span></span>
+        <span class="level-desc">Zeitwerkstatt: Stelle die Zeiger für Tikis Reisekoffer-Uhr selbst ein.</span>
+        <span class="level-meta"><span>Portal 3 · Werkstatt</span><span class="stars" id="progress-set">☆☆☆</span></span>
       </button>
       <button class="level-card" style="--tint:#f8e9ed" data-level="quarter">
         <span class="level-head"><span class="level-icon" aria-hidden="true">🪄</span><span class="level-title">Viertelstunden</span></span>
-        <span class="level-desc">Viertel nach und Viertel vor – ein Bonus für Uhrzeit-Profis.</span>
-        <span class="level-meta"><span>Bonus-Level</span><span class="stars" id="progress-quarter">☆☆☆</span></span>
+        <span class="level-desc">Mondstation: Knacke Viertel nach und Viertel vor.</span>
+        <span class="level-meta"><span>Portal 4 · Bonus</span><span class="stars" id="progress-quarter">☆☆☆</span></span>
       </button>
       <button class="level-card" style="--tint:#eeeafb" data-level="day">
         <span class="level-head"><span class="level-icon" aria-hidden="true">🦉</span><span class="level-title">Tikis Tagesplan</span></span>
-        <span class="level-desc">Finde die passende Uhr zu Frühstück, Schule und Spielzeit.</span>
-        <span class="level-meta"><span>Level 4 · Alltag</span><span class="stars" id="progress-day">☆☆☆</span></span>
+        <span class="level-desc">Zukunftsstadt: Finde zu jedem Plan die passende Uhr.</span>
+        <span class="level-meta"><span>Portal 5 · Alltag</span><span class="stars" id="progress-day">☆☆☆</span></span>
       </button>
       <button class="level-card" style="--tint:#f2eee4" data-level="mix">
         <span class="level-head"><span class="level-icon" aria-hidden="true">🧩</span><span class="level-title">Uhrzeit-Detektiv</span></span>
-        <span class="level-desc">Mische volle und halbe Stunden und sammle Zahnräder.</span>
-        <span class="level-meta"><span>Level 5 · bunt gemischt</span><span class="stars" id="progress-mix">☆☆☆</span></span>
+        <span class="level-desc">Heimkehr-Portal: Mische volle und halbe Stunden für den Weg nach Hause.</span>
+        <span class="level-meta"><span>Portal 6 · Heimweg</span><span class="stars" id="progress-mix">☆☆☆</span></span>
       </button>
     </section>
-    <footer class="home-foot"><strong>Dein Tempo zählt.</strong><span>Du darfst jeden Level so oft spielen, wie du magst.</span></footer>
+    <footer class="home-foot"><strong>✨ Zeitfunken: <span id="sparkCount">0 von 6</span></strong><span>Du darfst jedes Portal frei wählen.</span></footer>
   </main>
 
   <main id="playView" class="view play-view hidden">
@@ -349,12 +349,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 <script>
 "use strict";
 const LEVELS = {
-  full: { title: "Volle Stunden", kind: "Langer Zeiger oben", count: 6 },
-  half: { title: "Halbe Stunden", kind: "Der lange Zeiger zeigt auf die 6", count: 6 },
-  set: { title: "Zeiger-Werkstatt", kind: "Die Uhr selbst einstellen", count: 6 },
-  quarter: { title: "Viertelstunden", kind: "Bonus-Level", count: 6 },
-  day: { title: "Tikis Tagesplan", kind: "Uhrzeiten im Alltag", count: 6 },
-  mix: { title: "Uhrzeit-Detektiv", kind: "Volle und halbe Stunden", count: 6 }
+  full: { title: "Volle Stunden", kind: "Sonnenportal", count: 6 },
+  half: { title: "Halbe Stunden", kind: "Dino-Tal", count: 6 },
+  set: { title: "Zeiger-Werkstatt", kind: "Zeitwerkstatt", count: 6 },
+  quarter: { title: "Viertelstunden", kind: "Mondstation · Bonus", count: 6 },
+  day: { title: "Tikis Tagesplan", kind: "Zukunftsstadt", count: 6 },
+  mix: { title: "Uhrzeit-Detektiv", kind: "Heimkehr-Portal", count: 6 }
 };
 const DAY_EVENTS = [
   { icon: "🍞", name: "Frühstück", h: 7, m: 0 },
@@ -489,6 +489,9 @@ function clockSvg(time, options) {
     "</svg>";
 }
 function updateHomeProgress() {
+  const sparkCount = Object.keys(LEVELS).filter(function (id) { return progress[id] && progress[id].visited; }).length;
+  const sparkCountNode = document.getElementById("sparkCount");
+  if (sparkCountNode) sparkCountNode.textContent = sparkCount + " von 6";
   Object.keys(LEVELS).forEach(function (id) {
     const record = progress[id] || {};
     const badge = document.getElementById("progress-" + id);
@@ -665,14 +668,23 @@ function nextTask() {
 function finishLevel() {
   run.phase = "summary";
   const record = progress[run.id] || { sessions: 0, best: 0 };
+  const newPortal = !record.visited;
   record.sessions = (record.sessions || 0) + 1;
   record.best = Math.max(record.best || 0, run.firstTry);
+  record.visited = true;
   progress[run.id] = record;
   saveProgress();
   updateHomeProgress();
+  const sparkCount = Object.keys(LEVELS).filter(function (id) { return progress[id] && progress[id].visited; }).length;
+  const storyTitle = sparkCount === 6 ? "Tiki ist zu Hause!" : "Portal geschafft!";
+  const storyLine = sparkCount === 6
+    ? "Alle sechs Zeitfunken leuchten. Tiki kann zurück zum Uhrturm springen! 🏡✨"
+    : newPortal
+      ? "Ein Zeitfunke leuchtet wieder! Tiki kommt dem Uhrturm näher. ✨"
+      : "Tiki kennt dieses Zeitportal jetzt noch besser. Der Uhrturm wartet auf euch! ✨";
   const stars = Math.min(3, Math.floor(run.firstTry / 2));
   stage.innerHTML = '<div class="summary-card"><div class="summary-mark" aria-hidden="true">🕰️</div>' +
-    '<h2>Level geschafft!</h2><p>Tiki hat ein Zahnrad für den Uhrturm gefunden.</p>' +
+    '<h2>' + storyTitle + '</h2><p>' + storyLine + '</p>' +
     '<div class="summary-number">' + "⭐".repeat(stars) + (stars ? "" : "✨") + '</div>' +
     '<p><strong>' + run.firstTry + " von " + run.total + "</strong> beim ersten Versuch richtig." +
     (run.reviewSolved ? " Danach hast du " + run.reviewSolved + " Aufgabe" + (run.reviewSolved === 1 ? "" : "n") + " noch einmal geübt." : "") + "</p>" +
