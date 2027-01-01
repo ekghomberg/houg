@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ed">
+<title>Lily und das Uhrturm-Abenteuer</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #203b42;
+  --muted: #587078;
+  --paper: #fffefa;
+  --line: #dce5df;
+  --green: #2d6654;
+  --green-soft: #e4f1e7;
+  --blue-soft: #e5f1f5;
+  --gold-soft: #fff2d6;
+  --pink-soft: #f8e9ed;
+  --lavender-soft: #eeeafb;
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+  color: var(--ink);
+  background: #f5f4ed;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 0%, #fff8df 0, transparent 38%),
+    radial-gradient(ellipse at 100% 100%, #dcefe7 0, transparent 42%),
+    #f5f4ed;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.app {
+  height: 100vh; height: 100dvh; width: 100%;
+  max-width: 1540px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(9px, 1.5vh, 16px);
+}
+.topbar { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 16px; background: #e1eee1; font-size: 27px; }
+.brand h1 { margin: 0; font-size: clamp(22px, 2.4vw, 31px); line-height: 1.05; letter-spacing: -.035em; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: clamp(12px, 1.15vw, 15px); font-weight: 650; }
+.top-note { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #536871; font-size: clamp(12px, 1.2vw, 15px); font-weight: 700; text-align: right; }
+.site-home { color: #355d4d; font-size: .92em; font-weight: 850; text-decoration: none; }
+.site-home:hover { text-decoration: underline; }
+.view { min-height: 0; }
+.hidden { display: none !important; }
+.home-view { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: clamp(9px, 1.5vh, 16px); }
+.welcome {
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+  padding: clamp(12px, 1.8vh, 18px) clamp(16px, 2vw, 26px);
+  border: 1px solid #e8e5d9; border-radius: 22px; background: #fffdf7;
+  box-shadow: 0 8px 26px #27464312;
+}
+.welcome-copy { min-width: 0; }
+.welcome h2 { margin: 0 0 4px; font-size: clamp(22px, 2.4vw, 31px); letter-spacing: -.025em; }
+.welcome p { margin: 0; max-width: 850px; color: var(--muted); font-size: clamp(14px, 1.4vw, 18px); line-height: 1.4; }
+.tower-art { width: clamp(72px, 9vw, 115px); height: clamp(72px, 9vw, 115px); flex: 0 0 auto; }
+.levels { min-height: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: clamp(9px, 1.3vw, 17px); align-content: stretch; }
+.level-card {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  padding: clamp(12px, 1.55vw, 21px); border: 2px solid #fff; border-radius: 22px;
+  background: var(--tint,#fff); box-shadow: 0 5px 0 #d9dfd6, 0 8px 26px #27464312;
+  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+}
+.level-card:hover { transform: translateY(-2px); }
+.level-card:active { transform: translateY(2px); }
+.level-card:focus-visible, .big-button:focus-visible, .choice:focus-visible, .hand-button:focus-visible, .mini-choice:focus-visible {
+  outline: 4px solid #2e6e72; outline-offset: 3px;
+}
+.level-head { display: flex; align-items: center; gap: 12px; }
+.level-icon { width: clamp(48px,5vw,64px); height: clamp(48px,5vw,64px); display: grid; place-items: center; border-radius: 18px; background: #ffffffc9; font-size: clamp(29px,3vw,39px); }
+.level-title { margin: 0; font-size: clamp(19px,1.8vw,25px); line-height: 1.12; letter-spacing: -.02em; }
+.level-desc { margin: 11px 0 8px; color: #52686d; font-size: clamp(14px,1.25vw,17px); line-height: 1.4; font-weight: 600; }
+.level-meta { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #52686d; font-size: clamp(12px,1.05vw,14px); font-weight: 800; }
+.stars { color: #8c6b28; font-size: 1.25em; letter-spacing: .04em; white-space: nowrap; }
+.home-foot { display: flex; justify-content: center; align-items: center; gap: 8px; color: #536871; font-size: clamp(13px,1.2vw,16px); text-align: center; }
+.home-foot strong { color: #315b4a; }
+.play-view { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 10px; }
+.game-head { min-height: 46px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.plain-button {
+  min-height: 46px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fffefa; font-size: clamp(15px,1.4vw,18px); font-weight: 850; cursor: pointer;
+}
+.progress-wrap { display: flex; align-items: center; gap: 11px; min-width: min(390px,52vw); }
+.progress-label { white-space: nowrap; color: #506a6e; font-size: clamp(14px,1.35vw,17px); font-weight: 850; }
+.progress-track { flex: 1; min-width: 50px; height: 11px; overflow: hidden; border-radius: 99px; background: #e5e9e3; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: #76a98b; transition: width .25s ease; }
+.play-card {
+  min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0,1fr);
+  padding: clamp(13px, 1.9vw, 24px); border: 1px solid #e7e8df; border-radius: 25px;
+  background: var(--paper); box-shadow: 0 8px 26px #27464312;
+}
+.card-kicker { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 5px; }
+.card-kicker h2 { margin: 0; font-size: clamp(20px,2vw,28px); letter-spacing: -.025em; }
+.card-kicker span { color: #698086; font-size: clamp(12px,1.15vw,15px); font-weight: 850; }
+.stage { min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px,1.8vh,20px); }
+.play-layout { width: 100%; min-height: 0; display: grid; grid-template-columns: minmax(280px,.92fr) minmax(340px,1.08fr); align-items: center; gap: clamp(16px,3vw,42px); }
+.clock-zone { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-width: 0; }
+.clock-shell { width: min(100%, clamp(255px, 43vh, 430px)); aspect-ratio: 1; padding: 6px; border: 2px solid #dfe9e2; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #fff, #f8fbf7 74%); box-shadow: 0 8px 25px #355d4d13; }
+.clock-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.clock-svg.interactive { touch-action: none; cursor: crosshair; }
+.clock-svg text { font-family: "Trebuchet MS", system-ui, sans-serif; fill: #274c4c; font-weight: 850; }
+.clock-caption { margin: 0; color: #506a6e; font-size: clamp(14px,1.35vw,18px); font-weight: 800; text-align: center; }
+.task-zone { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(13px,1.8vh,21px); }
+.question-title { margin: 0; color: #203b42; font-size: clamp(27px,3.3vw,46px); line-height: 1.15; letter-spacing: -.03em; font-weight: 950; text-align: center; }
+.time-hint { margin: 0; color: #586e70; font-size: clamp(16px,1.7vw,22px); line-height: 1.4; font-weight: 700; text-align: center; }
+.choices { display: grid; grid-template-columns: 1fr; gap: clamp(8px,1.2vh,13px); width: 100%; }
+.choice {
+  min-height: clamp(58px,8vh,82px); width: 100%; padding: 10px 15px; border: 2px solid #dfe9e2; border-radius: 16px;
+  background: #f5f8f6; font-size: clamp(20px,2.1vw,28px); line-height: 1.18; font-weight: 900; cursor: pointer;
+}
+.choice:hover { background: #edf5ef; border-color: #aac9b5; }
+.choice.correct { background: #e3f3e7; border-color: #72ac81; }
+.choice.wrong { background: #fff0ec; border-color: #dfa393; }
+.event-card {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+  width: min(100%, 390px); padding: clamp(13px,2vh,22px); border: 1px solid #e3e9df; border-radius: 22px;
+  background: #f6f9f3; text-align: center;
+}
+.event-icon { font-size: clamp(43px,6vw,72px); line-height: 1.05; }
+.event-name { color: #4a6365; font-size: clamp(16px,1.5vw,20px); font-weight: 850; }
+.digital-time { color: #21493f; font-size: clamp(39px,5vw,64px); line-height: 1.05; font-weight: 950; letter-spacing: .03em; }
+.event-caption { color: #617779; font-size: clamp(13px,1.2vw,16px); font-weight: 700; }
+.mini-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,1vw,12px); }
+.mini-choice {
+  min-width: 0; min-height: clamp(95px,15vh,145px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+  padding: 7px; border: 2px solid #dfe9e2; border-radius: 16px; background: #f7faf7; cursor: pointer;
+}
+.mini-choice:hover { background: #eaf3ec; border-color: #9dc2a9; }
+.mini-choice .mini-clock { width: min(100%, clamp(58px,7vw,88px)); aspect-ratio: 1; }
+.mini-choice small { color: #607575; font-size: clamp(11px,1.05vw,14px); font-weight: 800; }
+.set-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.set-prompt { margin: 0; text-align: center; font-size: clamp(24px,3vw,40px); line-height: 1.18; font-weight: 950; }
+.hand-select { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hand-button {
+  min-height: 50px; padding: 9px 14px; border: 2px solid #dce7df; border-radius: 14px;
+  background: #fff; font-size: clamp(15px,1.45vw,19px); font-weight: 850; cursor: pointer;
+}
+.hand-button.active { background: #dcefe4; border-color: #75a78b; box-shadow: inset 0 0 0 1px #75a78b; }
+.set-status { min-height: 26px; margin: 0; color: #4b6664; text-align: center; font-size: clamp(14px,1.3vw,17px); font-weight: 750; }
+.set-check { align-self: center; }
+.feedback-card {
+  width: min(100%, 880px); margin: 0 auto; padding: clamp(18px,3vh,32px) clamp(18px,3vw,40px);
+  border: 1px solid #e2e9df; border-radius: 24px; background: #f4f8f2; text-align: center;
+}
+.feedback-layout { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(210px,.82fr) minmax(0,1.18fr); align-items: center; gap: clamp(16px,3vw,38px); padding: clamp(5px,1vh,12px); }
+.feedback-clock { display: flex; justify-content: center; align-items: center; min-height: 0; }
+.feedback-clock .clock-shell { width: min(100%,clamp(220px,41vh,390px)); }
+.feedback-content { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px,1.4vh,16px); padding: clamp(16px,2.5vw,30px); border: 1px solid #e2e9df; border-radius: 24px; background: #f4f8f2; text-align: center; }
+.feedback-icon { margin-bottom: -5px; font-size: clamp(42px,5.5vw,68px); }
+.feedback-content h3 { margin: 0; font-size: clamp(29px,3.8vw,50px); letter-spacing: -.03em; }
+.feedback-content p { margin: 0 auto; max-width: 700px; color: #506a6e; font-size: clamp(18px,2vw,25px); line-height: 1.4; font-weight: 700; }
+.feedback-answer { color: #2d6654; font-size: clamp(27px,3.5vw,45px); line-height: 1.12; font-weight: 950; }
+.feedback-actions { display: flex; justify-content: center; gap: 10px; margin-top: 3px; }
+.big-button { min-height: 62px; padding: 12px 28px; border: 0; border-radius: 16px; background: #2d6654; color: #fff; font-size: clamp(20px,2vw,27px); font-weight: 950; cursor: pointer; }
+.big-button:hover { background: #245642; }
+.big-button.secondary { color: #345b4c; background: #e7f1e8; border: 1px solid #cadfcf; }
+.summary-card { align-self: center; justify-self: center; width: min(900px,100%); padding: clamp(20px,4vw,48px); border: 1px solid #e4e6dc; border-radius: 25px; background: var(--paper); box-shadow: 0 8px 26px #27464312; text-align: center; }
+.summary-mark { font-size: clamp(45px,6vw,72px); }
+.summary-card h2 { margin: 0 0 8px; font-size: clamp(32px,4.2vw,54px); letter-spacing: -.04em; }
+.summary-card p { margin: 0 auto; color: var(--muted); font-size: clamp(17px,1.8vw,23px); line-height: 1.45; }
+.summary-number { margin: 16px 0; color: #315f4c; font-size: clamp(39px,5.2vw,64px); line-height: 1.1; font-weight: 950; }
+.summary-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+.summary-actions .big-button { min-height: 60px; font-size: clamp(18px,1.8vw,23px); }
+.quiet-note { margin-top: 11px !important; color: #697a79 !important; font-size: clamp(12px,1.1vw,15px) !important; }
+@media (max-width: 820px) {
+  .app { padding-left: 9px; padding-right: 9px; gap: 7px; }
+  .levels { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .level-card { padding: 10px; border-radius: 17px; }
+  .level-head { gap: 8px; }
+  .level-icon { width: 42px; height: 42px; border-radius: 13px; font-size: 25px; }
+  .level-title { font-size: clamp(16px,2.7vw,20px); }
+  .level-desc { margin: 7px 0 5px; font-size: clamp(12px,1.8vw,15px); line-height: 1.3; }
+  .level-meta { font-size: 11px; }
+  .welcome { padding: 10px 12px; }
+  .welcome h2 { font-size: clamp(18px,2.6vw,24px); }
+  .welcome p { font-size: clamp(12px,1.8vw,15px); }
+  .home-foot { font-size: 11px; }
+  .play-layout { grid-template-columns: minmax(220px,.9fr) minmax(280px,1.1fr); gap: 12px; }
+  .clock-shell { width: min(100%, clamp(230px,39vh,350px)); }
+  .question-title { font-size: clamp(24px,3.8vw,34px); }
+  .choice { min-height: 58px; font-size: clamp(18px,2.4vw,22px); }
+}
+@media (max-width: 650px) {
+  .app { padding-top: max(7px,env(safe-area-inset-top)); padding-bottom: max(7px,env(safe-area-inset-bottom)); gap: 6px; }
+  .brand { gap: 7px; }
+  .brand-mark { width: 37px; height: 37px; flex-basis: 37px; border-radius: 12px; font-size: 21px; }
+  .brand h1 { font-size: 20px; }
+  .brand p { font-size: 10px; margin-top: 2px; }
+  .top-note { max-width: 130px; font-size: 10px; }
+  .welcome { border-radius: 15px; }
+  .welcome h2 { font-size: 17px; }
+  .welcome p { font-size: 11px; }
+  .tower-art { width: 52px; height: 52px; }
+  .levels { gap: 6px; }
+  .level-card { padding: 8px; border-radius: 14px; }
+  .level-icon { width: 32px; height: 32px; font-size: 19px; border-radius: 10px; }
+  .level-title { font-size: 16px; }
+  .level-desc { font-size: 12px; line-height: 1.25; }
+  .level-meta { font-size: 10px; }
+  .home-foot { font-size: 11px; }
+  .game-head { gap: 6px; }
+  .plain-button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
+  .progress-wrap { flex: 1; min-width: 0; gap: 6px; }
+  .progress-label { font-size: 11px; }
+  .progress-track { height: 8px; }
+  .play-card { padding: 9px; border-radius: 17px; }
+  .card-kicker { margin-bottom: 3px; }
+  .card-kicker h2 { font-size: 17px; }
+  .card-kicker span { font-size: 10px; }
+  .stage { gap: 8px; }
+  .play-layout { height: 100%; grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; align-content: stretch; gap: 5px; }
+  .clock-zone { gap: 4px; }
+  .clock-shell { width: min(100%, clamp(205px,34vh,285px)); }
+  .clock-caption { font-size: 12px; }
+  .task-zone { gap: 8px; }
+  .question-title { font-size: clamp(21px,6vw,29px); }
+  .time-hint { font-size: 14px; }
+  .choices { gap: 6px; }
+  .choice { min-height: 48px; padding: 7px 9px; font-size: clamp(17px,4.8vw,21px); border-radius: 12px; }
+  .event-card { width: 100%; padding: 7px; border-radius: 14px; }
+  .event-icon { font-size: 31px; }
+  .event-name { font-size: 13px; }
+  .digital-time { font-size: 31px; }
+  .event-caption { font-size: 11px; }
+  .mini-choices { gap: 5px; }
+  .mini-choice { min-height: 72px; padding: 4px; border-radius: 12px; }
+  .mini-choice .mini-clock { width: min(100%,54px); }
+  .mini-choice small { font-size: 9px; }
+  .set-card { gap: 6px; }
+  .set-prompt { font-size: 22px; }
+  .hand-button { min-height: 42px; padding: 6px 9px; font-size: 13px; }
+  .set-status { font-size: 12px; min-height: 17px; }
+  .big-button { min-height: 51px; padding: 9px 19px; font-size: 18px; }
+  .feedback-layout { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; align-content: stretch; gap: 4px; padding: 0; }
+  .feedback-clock .clock-shell { width: min(100%,clamp(170px,29vh,235px)); }
+  .feedback-content { gap: 5px; padding: 8px 10px; border-radius: 15px; }
+  .feedback-icon { font-size: 30px; }
+  .feedback-content h3 { font-size: 23px; }
+  .feedback-content p { font-size: 12px; line-height: 1.25; }
+  .feedback-answer { font-size: 20px; }
+  .feedback-actions { margin-top: 1px; }
+  .feedback-actions .big-button { min-height: 44px; padding: 7px 17px; font-size: 17px; }
+  .summary-card { padding: 18px 12px; }
+  .summary-card h2 { font-size: 29px; }
+  .summary-card p { font-size: 15px; }
+  .summary-number { font-size: 40px; }
+  .summary-actions .big-button { min-height: 48px; padding: 8px 12px; font-size: 15px; }
+}
+@media (max-height: 680px) {
+  .app { gap: 5px; }
+  .topbar { min-height: 37px; }
+  .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+  .welcome { padding-top: 8px; padding-bottom: 8px; }
+  .level-card { padding-top: 8px; padding-bottom: 8px; }
+  .level-icon { width: 39px; height: 39px; }
+  .play-card { padding-top: 9px; padding-bottom: 9px; }
+  .stage, .task-zone { gap: 7px; }
+  .clock-shell { width: min(100%, 38vh); }
+  .choice { min-height: 51px; }
+  .feedback-actions { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🕰️</div>
+      <div><h1>Uhrturm-Abenteuer</h1><p>Lily hilft Tiki, die Zeit zu finden</p></div>
+    </div>
+    <div class="top-note">
+      <a class="site-home hidden" id="siteHome" href="../">← Zur Spieleübersicht</a>
+      <span>Ohne Zeitdruck · Fortschritt bleibt auf diesem Gerät</span>
+    </div>
+  </header>
+
+  <main id="homeView" class="view home-view">
+    <section class="welcome" aria-label="Uhrturm-Mission">
+      <div class="welcome-copy">
+        <h2>Das Uhrwerk braucht deine Hilfe! ⚙️</h2>
+        <p>Schau auf die Zeiger, löse kleine Zeit-Rätsel und bringe Tiki sicher durch den Tag.</p>
+      </div>
+      <svg class="tower-art" viewBox="0 0 120 120" role="img" aria-label="Kleiner Uhrturm">
+        <path d="M22 106h76M31 106V52h58v54M24 52l36-33 36 33" fill="#dcefe4" stroke="#3b6b58" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M44 106V78a16 16 0 0 1 32 0v28" fill="#fffefa" stroke="#3b6b58" stroke-width="4"/>
+        <circle cx="60" cy="51" r="20" fill="#fffefa" stroke="#3b6b58" stroke-width="4"/>
+        <path d="M60 51V38M60 51l10 4" stroke="#315f4c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="51" r="3" fill="#315f4c"/>
+        <path d="M50 27l-3-7M70 27l3-7" stroke="#3b6b58" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </section>
+    <section class="levels" aria-label="Sechs Level">
+      <button class="level-card" style="--tint:#e7f2e7" data-level="full">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">☀️</span><span class="level-title">Volle Stunden</span></span>
+        <span class="level-desc">Der lange Zeiger steht oben. Wie spät ist es?</span>
+        <span class="level-meta"><span>Level 1 · leicht</span><span class="stars" id="progress-full">☆☆☆</span></span>
+      </button>
+      <button class="level-card" style="--tint:#e7f1f5" data-level="half">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">🌗</span><span class="level-title">Halbe Stunden</span></span>
+        <span class="level-desc">Der lange Zeiger zeigt auf die 6. Entdecke „halb“.</span>
+        <span class="level-meta"><span>Level 2 · weiterüben</span><span class="stars" id="progress-half">☆☆☆</span></span>
+      </button>
+      <button class="level-card" style="--tint:#fff2d6" data-level="set">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">⚙️</span><span class="level-title">Zeiger-Werkstatt</span></span>
+        <span class="level-desc">Stelle die Uhr selbst ein. Tippe erst Stunde, dann Minute.</span>
+        <span class="level-meta"><span>Level 3 · selber stellen</span><span class="stars" id="progress-set">☆☆☆</span></span>
+      </button>
+      <button class="level-card" style="--tint:#f8e9ed" data-level="quarter">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">🪄</span><span class="level-title">Viertelstunden</span></span>
+        <span class="level-desc">Viertel nach und Viertel vor – ein Bonus für Uhrzeit-Profis.</span>
+        <span class="level-meta"><span>Bonus-Level</span><span class="stars" id="progress-quarter">☆☆☆</span></span>
+      </button>
+      <button class="level-card" style="--tint:#eeeafb" data-level="day">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">🦉</span><span class="level-title">Tikis Tagesplan</span></span>
+        <span class="level-desc">Finde die passende Uhr zu Frühstück, Schule und Spielzeit.</span>
+        <span class="level-meta"><span>Level 4 · Alltag</span><span class="stars" id="progress-day">☆☆☆</span></span>
+      </button>
+      <button class="level-card" style="--tint:#f2eee4" data-level="mix">
+        <span class="level-head"><span class="level-icon" aria-hidden="true">🧩</span><span class="level-title">Uhrzeit-Detektiv</span></span>
+        <span class="level-desc">Mische volle und halbe Stunden und sammle Zahnräder.</span>
+        <span class="level-meta"><span>Level 5 · bunt gemischt</span><span class="stars" id="progress-mix">☆☆☆</span></span>
+      </button>
+    </section>
+    <footer class="home-foot"><strong>Dein Tempo zählt.</strong><span>Du darfst jeden Level so oft spielen, wie du magst.</span></footer>
+  </main>
+
+  <main id="playView" class="view play-view hidden">
+    <div class="game-head">
+      <button class="plain-button" id="backHome" type="button">← Level wählen</button>
+      <div class="progress-wrap">
+        <span class="progress-label" id="progressLabel">Aufgabe 1 von 6</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+    <section class="play-card" aria-live="polite">
+      <div class="card-kicker"><h2 id="levelTitle">Level</h2><span id="levelKind"></span></div>
+      <div class="stage" id="stage"></div>
+    </section>
+  </main>
+</div>
+<script>
+"use strict";
+const LEVELS = {
+  full: { title: "Volle Stunden", kind: "Langer Zeiger oben", count: 6 },
+  half: { title: "Halbe Stunden", kind: "Der lange Zeiger zeigt auf die 6", count: 6 },
+  set: { title: "Zeiger-Werkstatt", kind: "Die Uhr selbst einstellen", count: 6 },
+  quarter: { title: "Viertelstunden", kind: "Bonus-Level", count: 6 },
+  day: { title: "Tikis Tagesplan", kind: "Uhrzeiten im Alltag", count: 6 },
+  mix: { title: "Uhrzeit-Detektiv", kind: "Volle und halbe Stunden", count: 6 }
+};
+const DAY_EVENTS = [
+  { icon: "🍞", name: "Frühstück", h: 7, m: 0 },
+  { icon: "🎒", name: "Schulstart", h: 8, m: 0 },
+  { icon: "🧩", name: "Spielzeit", h: 3, m: 30 },
+  { icon: "🎾", name: "Tennis", h: 4, m: 0 },
+  { icon: "🛁", name: "Badezeit", h: 6, m: 0 },
+  { icon: "🌙", name: "Schlafenszeit", h: 8, m: 0 }
+];
+const STORAGE_KEY = "lily-uhrturm-abenteuer-v1";
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
+  catch (_) { return {}; }
+}
+let progress = loadProgress();
+let run = null;
+const homeView = document.getElementById("homeView");
+const playView = document.getElementById("playView");
+const stage = document.getElementById("stage");
+const levelTitle = document.getElementById("levelTitle");
+const levelKind = document.getElementById("levelKind");
+const progressLabel = document.getElementById("progressLabel");
+const progressFill = document.getElementById("progressFill");
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+}
+function shuffle(items) {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = out[i]; out[i] = out[j]; out[j] = temp;
+  }
+  return out;
+}
+function nextHour(hour) { return hour === 12 ? 1 : hour + 1; }
+function previousHour(hour) { return hour === 1 ? 12 : hour - 1; }
+function digitalTime(time) { return String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0"); }
+function timeWords(time) {
+  if (time.m === 0) return time.h + " Uhr";
+  if (time.m === 30) return "halb " + nextHour(time.h);
+  if (time.m === 15) return "Viertel nach " + time.h;
+  if (time.m === 45) return "Viertel vor " + nextHour(time.h);
+  return time.h + ":" + String(time.m).padStart(2, "0") + " Uhr";
+}
+function createReadTask(time, levelId, id) {
+  let answers;
+  if (levelId === "half") {
+    answers = [timeWords(time), time.h + " Uhr", "halb " + time.h];
+  } else if (levelId === "quarter") {
+    answers = time.m === 15
+      ? [timeWords(time), "Viertel vor " + time.h, "halb " + nextHour(time.h)]
+      : [timeWords(time), "Viertel nach " + time.h, "halb " + nextHour(time.h)];
+  } else {
+    answers = [timeWords(time), previousHour(time.h) + " Uhr", nextHour(time.h) + " Uhr"];
+  }
+  const unique = Array.from(new Set(answers));
+  const shuffled = shuffle(unique);
+  return { id: id, time: time, choices: shuffled, correct: shuffled.indexOf(timeWords(time)), type: "read", hadMistake: false };
+}
+function createDayTask(event, id) {
+  const target = { h: event.h, m: event.m };
+  const alternatives = event.m === 30
+    ? [{ h: event.h, m: 0 }, { h: nextHour(event.h), m: 30 }]
+    : [{ h: previousHour(event.h), m: 0 }, { h: nextHour(event.h), m: 0 }];
+  const choices = shuffle([target].concat(alternatives));
+  return { id: id, time: target, event: event, choices: choices, correct: choices.findIndex(function (time) { return time.h === target.h && time.m === target.m; }), type: "day", hadMistake: false };
+}
+function makeTasks(levelId) {
+  const hours = shuffle([1,2,3,4,5,6,7,8,9,10,11,12]).slice(0, LEVELS[levelId].count);
+  if (levelId === "full") {
+    return hours.map(function (hour, i) { return createReadTask({ h: hour, m: 0 }, "full", "f" + hour + "-" + i); });
+  }
+  if (levelId === "half") {
+    return hours.map(function (hour, i) { return createReadTask({ h: hour, m: 30 }, "half", "h" + hour + "-" + i); });
+  }
+  if (levelId === "quarter") {
+    const times = shuffle([1,2,3,4,5,6,7,8,9,10,11,12].flatMap(function (hour) { return [{ h: hour, m: 15 }, { h: hour, m: 45 }]; })).slice(0, LEVELS[levelId].count);
+    return times.map(function (time, i) { return createReadTask(time, "quarter", "q" + time.h + "-" + time.m + "-" + i); });
+  }
+  if (levelId === "set") {
+    return hours.map(function (hour, i) {
+      return { id: "s" + hour + "-" + i, time: { h: hour, m: 0 }, type: "set", hadMistake: false };
+    });
+  }
+  if (levelId === "day") {
+    return shuffle(DAY_EVENTS).map(function (event, i) { return createDayTask(event, "d" + i); });
+  }
+  const mixed = shuffle([
+    { h: 1, m: 0 }, { h: 2, m: 30 }, { h: 4, m: 0 }, { h: 5, m: 30 },
+    { h: 7, m: 0 }, { h: 8, m: 30 }, { h: 10, m: 0 }, { h: 11, m: 30 }
+  ]).slice(0, LEVELS.mix.count);
+  return mixed.map(function (time, i) { return createReadTask(time, "mix", "x" + time.h + "-" + time.m + "-" + i); });
+}
+function clockSvg(time, options) {
+  const opts = options || {};
+  const ticks = Array.from({ length: 60 }, function (_, index) {
+    const angle = (index * 6 - 90) * Math.PI / 180;
+    const outer = 183;
+    const inner = index % 5 === 0 ? 168 : 176;
+    const x1 = 200 + Math.cos(angle) * inner;
+    const y1 = 200 + Math.sin(angle) * inner;
+    const x2 = 200 + Math.cos(angle) * outer;
+    const y2 = 200 + Math.sin(angle) * outer;
+    const major = index % 5 === 0;
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (major ? "#58786d" : "#b9cbc0") + '" stroke-width="' + (major ? 4 : 2) + '" stroke-linecap="round"></line>';
+  }).join("");
+  const numbers = Array.from({ length: 12 }, function (_, index) {
+    const number = index + 1;
+    const angle = (number * 30 - 90) * Math.PI / 180;
+    const x = 200 + Math.cos(angle) * 143;
+    const y = 200 + Math.sin(angle) * 143;
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="' + (opts.small ? 30 : 34) + '">' + number + "</text>";
+  }).join("");
+  const hourAngle = ((time.h % 12) * 30 + time.m * .5 - 90) * Math.PI / 180;
+  const minuteAngle = (time.m * 6 - 90) * Math.PI / 180;
+  const hourX = 200 + Math.cos(hourAngle) * (opts.small ? 77 : 91);
+  const hourY = 200 + Math.sin(hourAngle) * (opts.small ? 77 : 91);
+  const minuteX = 200 + Math.cos(minuteAngle) * (opts.small ? 112 : 129);
+  const minuteY = 200 + Math.sin(minuteAngle) * (opts.small ? 112 : 129);
+  const id = opts.interactive ? ' id="clockDial"' : "";
+  const cls = opts.small ? "clock-svg mini-clock" : "clock-svg" + (opts.interactive ? " interactive" : "");
+  const label = escapeHTML("Uhr zeigt " + timeWords(time));
+  return '<svg' + id + ' class="' + cls + '" viewBox="0 0 400 400" role="img" aria-label="' + label + '">' +
+    '<circle cx="200" cy="200" r="192" fill="#fffefa" stroke="#6b8f79" stroke-width="6"></circle>' +
+    '<circle cx="200" cy="200" r="158" fill="#fbfdf9" stroke="#e0e9e2" stroke-width="2"></circle>' +
+    ticks + numbers +
+    '<line x1="200" y1="200" x2="' + hourX + '" y2="' + hourY + '" stroke="#315d4d" stroke-width="' + (opts.small ? 13 : 15) + '" stroke-linecap="round"></line>' +
+    '<line x1="200" y1="200" x2="' + minuteX + '" y2="' + minuteY + '" stroke="#4b8c83" stroke-width="' + (opts.small ? 8 : 9) + '" stroke-linecap="round"></line>' +
+    '<circle cx="200" cy="200" r="' + (opts.small ? 9 : 11) + '" fill="#d79e45" stroke="#fffefa" stroke-width="3"></circle>' +
+    "</svg>";
+}
+function updateHomeProgress() {
+  Object.keys(LEVELS).forEach(function (id) {
+    const record = progress[id] || {};
+    const badge = document.getElementById("progress-" + id);
+    if (!badge) return;
+    const stars = Math.min(3, Math.floor((record.best || 0) / 2));
+    badge.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+  });
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (_) {}
+}
+function startLevel(id) {
+  const tasks = makeTasks(id);
+  run = {
+    id: id, tasks: tasks, queue: tasks, cursor: 0, review: [], reviewIds: {},
+    queueType: "main", phase: "question", task: tasks[0],
+    firstTry: 0, wrong: 0, reviewSolved: 0, total: tasks.length,
+    activeHand: "hour", setTime: { h: 12, m: 0 }, feedbackCorrect: false
+  };
+  homeView.classList.add("hidden");
+  playView.classList.remove("hidden");
+  levelTitle.textContent = LEVELS[id].title;
+  levelKind.textContent = LEVELS[id].kind;
+  render();
+}
+function updateProgress() {
+  if (!run) return;
+  const total = run.queue.length;
+  const label = run.task && run.task.review ? "Wiederholung" : "Aufgabe " + Math.min(run.cursor + 1, total) + " von " + total;
+  progressLabel.textContent = run.phase === "summary" ? "Level geschafft" : label;
+  progressFill.style.width = (run.phase === "summary" ? 100 : (run.cursor / total) * 100) + "%";
+}
+function staticClock(time, caption) {
+  return '<div class="clock-shell">' + clockSvg(time) + "</div>" + (caption ? '<p class="clock-caption">' + escapeHTML(caption) + "</p>" : "");
+}
+function renderSetClock() {
+  const holder = document.getElementById("setClockHolder");
+  if (!holder) return;
+  holder.innerHTML = '<div class="clock-shell">' + clockSvg(run.setTime, { interactive: true }) + "</div>";
+  const dial = document.getElementById("clockDial");
+  if (dial) dial.addEventListener("pointerdown", placeHand);
+  const hourButton = document.querySelector('[data-hand="hour"]');
+  const minuteButton = document.querySelector('[data-hand="minute"]');
+  if (hourButton) hourButton.classList.toggle("active", run.activeHand === "hour");
+  if (minuteButton) minuteButton.classList.toggle("active", run.activeHand === "minute");
+}
+function renderQuestion() {
+  const task = run.task;
+  if (task.type === "set") {
+    stage.innerHTML = '<div class="play-layout"><div class="clock-zone" id="setClockHolder"></div>' +
+      '<div class="task-zone"><div class="set-card"><h3 class="set-prompt">Stelle diese Uhr ein</h3>' +
+      '<div class="digital-time">' + digitalTime(task.time) + "</div>" +
+      '<div class="hand-select"><button class="hand-button" type="button" data-hand="hour">🟢 Stundenzeiger</button><button class="hand-button" type="button" data-hand="minute">🔵 Minutenzeiger</button></div>' +
+      '<p class="set-status" id="setStatus">Tippe einen Zeiger an und dann auf die Uhr.</p>' +
+      '<button class="big-button set-check" type="button" id="checkSet">Prüfen</button></div></div></div>';
+    stage.querySelectorAll("[data-hand]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        run.activeHand = button.dataset.hand;
+        const status = document.getElementById("setStatus");
+        status.textContent = run.activeHand === "hour" ? "Tippe auf die Zahl für die Stunde." : "Tippe auf die Zahl für die Minute.";
+        renderSetClock();
+      });
+    });
+    document.getElementById("checkSet").addEventListener("click", function () {
+      answer(run.setTime.h === task.time.h && run.setTime.m === task.time.m);
+    });
+    renderSetClock();
+    return;
+  }
+  if (task.type === "day") {
+    const choices = task.choices.map(function (time, index) {
+      return '<button class="mini-choice" type="button" data-choice="' + index + '" aria-label="Uhr zeigt ' + escapeHTML(timeWords(time)) + '">' +
+        clockSvg(time, { small: true }) + '<small>Uhr wählen</small></button>';
+    }).join("");
+    stage.innerHTML = '<div class="play-layout"><div class="clock-zone"><div class="event-card">' +
+      '<span class="event-icon" aria-hidden="true">' + task.event.icon + '</span><span class="event-name">' + escapeHTML(task.event.name) + '</span>' +
+      '<strong class="digital-time">' + digitalTime(task.time) + '</strong><span class="event-caption">Finde die passende Uhr</span></div></div>' +
+      '<div class="task-zone"><h3 class="question-title">Welche Uhr passt?</h3><div class="mini-choices">' + choices + '</div></div></div>';
+    bindChoices();
+    return;
+  }
+  const prompt = run.id === "set" ? "" : '<h3 class="question-title">Wie spät ist es?</h3>';
+  const answers = task.choices.map(function (choice, index) {
+    return '<button class="choice" type="button" data-choice="' + index + '">' + escapeHTML(choice) + "</button>";
+  }).join("");
+  const timeCaption = run.id === "quarter" ? "Schau auf den langen und den kurzen Zeiger." : "Nimm dir Zeit und schau genau hin.";
+  stage.innerHTML = '<div class="play-layout"><div class="clock-zone">' + staticClock(task.time, timeCaption) + "</div>" +
+    '<div class="task-zone">' + prompt + '<p class="time-hint">' + escapeHTML(run.id === "quarter" ? "Viertel nach oder Viertel vor?" : "Tippe auf die passende Uhrzeit.") + '</p>' +
+    '<div class="choices">' + answers + "</div></div></div>";
+  bindChoices();
+}
+function bindChoices() {
+  stage.querySelectorAll("[data-choice]").forEach(function (button) {
+    button.addEventListener("click", function () { answer(Number(button.dataset.choice) === run.task.correct); });
+  });
+}
+function placeHand(event) {
+  if (!run || run.phase !== "question") return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * 400 / rect.width;
+  const y = (event.clientY - rect.top) * 400 / rect.height;
+  let degrees = (Math.atan2(y - 200, x - 200) * 180 / Math.PI + 90 + 360) % 360;
+  if (run.activeHand === "hour") {
+    const hour = Math.round(degrees / 30) % 12;
+    run.setTime.h = hour === 0 ? 12 : hour;
+    run.activeHand = "minute";
+    document.getElementById("setStatus").textContent = "Gut! Jetzt den Minutenzeiger einstellen.";
+  } else {
+    const minute = Math.round(degrees / 30) * 5;
+    run.setTime.m = minute === 60 ? 0 : minute;
+    document.getElementById("setStatus").textContent = "Prima. Du kannst beide Zeiger noch ändern oder prüfen.";
+  }
+  renderSetClock();
+}
+function answer(isCorrect) {
+  const task = run.task;
+  run.feedbackCorrect = isCorrect;
+  if (isCorrect) {
+    if (task.review) run.reviewSolved += 1;
+    else if (!task.hadMistake) run.firstTry += 1;
+  } else {
+    run.wrong += 1;
+    task.hadMistake = true;
+    if (!task.review && !run.reviewIds[task.id]) {
+      run.review.push(Object.assign({}, task, { review: true, hadMistake: true }));
+      run.reviewIds[task.id] = true;
+    }
+  }
+  run.phase = "feedback";
+  render();
+}
+function renderFeedback() {
+  const task = run.task;
+  const rightWords = timeWords(task.time);
+  let message = run.feedbackCorrect
+    ? "Genau hingeschaut! Tiki kann weiter."
+    : "Fast! Schau dir die Zeiger noch einmal an.";
+  if (run.id === "day") message = run.feedbackCorrect ? "Der digitale Hinweis passt zu dieser Uhr!" : "Vergleiche die Stunde und die Minuten noch einmal.";
+  if (run.id === "set") message = run.feedbackCorrect ? "Du hast die Zeiger richtig eingestellt!" : "Der kurze Zeiger zeigt die Stunde. Der lange zeigt die Minuten.";
+  const explanation = task.time.m === 0
+    ? "Der lange Zeiger steht auf 12. Das sind 0 Minuten nach " + task.time.h + "."
+    : task.time.m === 30
+      ? "Der lange Zeiger steht auf 6. Das sind 30 Minuten: halb " + nextHour(task.time.h) + "."
+      : task.time.m === 15
+        ? "Der lange Zeiger steht auf 3. Das ist Viertel nach " + task.time.h + "."
+        : task.time.m === 45
+          ? "Der lange Zeiger steht auf 9. Das ist Viertel vor " + nextHour(task.time.h) + "."
+          : "";
+  const icon = run.feedbackCorrect ? "✨" : "🧭";
+  stage.innerHTML = '<div class="feedback-layout"><div class="feedback-clock">' + staticClock(task.time) + '</div>' +
+    '<div class="feedback-content"><div class="feedback-icon" aria-hidden="true">' + icon + '</div>' +
+    '<h3>' + (run.feedbackCorrect ? "Richtig!" : "Wir üben weiter! 🌱") + '</h3><p>' + message + '</p>' +
+    '<div class="feedback-answer">' + escapeHTML(rightWords) + '</div><p>' + escapeHTML(explanation) + '</p>' +
+    '<div class="feedback-actions"><button class="big-button" id="nextButton" type="button">Weiter →</button></div></div></div>';
+  document.getElementById("nextButton").addEventListener("click", nextTask);
+}
+function nextTask() {
+  run.cursor += 1;
+  if (run.cursor >= run.queue.length && run.queueType === "main" && run.review.length) {
+    run.queue = run.review;
+    run.review = [];
+    run.queueType = "review";
+    run.cursor = 0;
+  } else if (run.cursor >= run.queue.length) {
+    finishLevel();
+    return;
+  }
+  run.task = run.queue[run.cursor];
+  run.phase = "question";
+  run.setTime = { h: 12, m: 0 };
+  run.activeHand = "hour";
+  render();
+}
+function finishLevel() {
+  run.phase = "summary";
+  const record = progress[run.id] || { sessions: 0, best: 0 };
+  record.sessions = (record.sessions || 0) + 1;
+  record.best = Math.max(record.best || 0, run.firstTry);
+  progress[run.id] = record;
+  saveProgress();
+  updateHomeProgress();
+  const stars = Math.min(3, Math.floor(run.firstTry / 2));
+  stage.innerHTML = '<div class="summary-card"><div class="summary-mark" aria-hidden="true">🕰️</div>' +
+    '<h2>Level geschafft!</h2><p>Tiki hat ein Zahnrad für den Uhrturm gefunden.</p>' +
+    '<div class="summary-number">' + "⭐".repeat(stars) + (stars ? "" : "✨") + '</div>' +
+    '<p><strong>' + run.firstTry + " von " + run.total + "</strong> beim ersten Versuch richtig." +
+    (run.reviewSolved ? " Danach hast du " + run.reviewSolved + " Aufgabe" + (run.reviewSolved === 1 ? "" : "n") + " noch einmal geübt." : "") + "</p>" +
+    '<div class="summary-actions"><button class="big-button" id="againButton" type="button">Noch einmal</button><button class="big-button secondary" id="homeButton" type="button">Level wählen</button></div>' +
+    '<p class="quiet-note">Jede Runde hilft deinem Wissen, sicherer zu werden.</p></div>';
+  updateProgress();
+  document.getElementById("againButton").addEventListener("click", function () { startLevel(run.id); });
+  document.getElementById("homeButton").addEventListener("click", goHome);
+}
+function render() {
+  if (!run) return;
+  updateProgress();
+  if (run.phase === "question") renderQuestion();
+  else if (run.phase === "feedback") renderFeedback();
+}
+function goHome() {
+  run = null;
+  playView.classList.add("hidden");
+  homeView.classList.remove("hidden");
+  updateHomeProgress();
+}
+document.querySelectorAll("[data-level]").forEach(function (button) {
+  button.addEventListener("click", function () { startLevel(button.dataset.level); });
+});
+document.getElementById("backHome").addEventListener("click", goHome);
+updateHomeProgress();
+if (location.protocol !== "file:") document.getElementById("siteHome").classList.remove("hidden");
+</script>
+</body>
+</html>
