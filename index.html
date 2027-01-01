@@ -326,6 +326,16 @@
     .games:has(> .game:nth-child(8):last-child) .play { min-height:34px; }
   }
 </style>
+
+<style>
+  .clockgame { --ink:#365546; --action:#d8e9d4; --border:#bdd3b9; }
+  .clockgame .art { background:linear-gradient(155deg,#fff1ce,#dcebd5 68%,#afcba9 68%); }
+  .clockgame .art:before { background:#fff8ce; left:57%; width:31%; }
+  .clockgame .tower { font-size:1.02em; left:31%; top:17%; transform:rotate(-6deg); }
+  .clockgame .gear { font-size:.48em; left:9%; bottom:11%; transform:rotate(-14deg); }
+  .clockgame .owl { font-size:.54em; right:9%; bottom:10%; transform:rotate(7deg); }
+</style>
+
 </head>
 <body>
   <main>
@@ -429,6 +439,19 @@
           <h2>Essens-Zufallsgenerator</h2>
           <p>Gemeinsam ein Familiengericht auswählen</p>
           <span class="play"><span class="triangle"></span> Öffnen</span>
+        </div>
+      </a>
+    
+      <a class="game clockgame" href="./uhrturm/" aria-label="Uhrturm-Abenteuer spielen">
+        <div class="art" aria-hidden="true">
+          <span class="illustration tower">🕰️</span>
+          <span class="illustration gear">⚙️</span>
+          <span class="illustration owl">🦉</span>
+        </div>
+        <div class="details">
+          <h2>Uhrturm-Abenteuer</h2>
+          <p>Volle und halbe Stunden lesen und die Zeiger selbst stellen</p>
+          <span class="play"><span class="triangle"></span> Spielen</span>
         </div>
       </a>
     </nav>
